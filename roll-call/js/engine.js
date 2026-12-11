@@ -71,6 +71,16 @@
       return best <= allow ? [...ids] : null;
     }
 
+    // Is `key` the start of a longer accepted name for someone else who's still unnamed?
+    function longerNameAhead(key, ids) {
+      for (const [candidate, owners] of index) {
+        if (candidate.length > key.length && candidate.startsWith(key)) {
+          for (const id of owners) if (!found.has(id) && !ids.includes(id)) return true;
+        }
+      }
+      return false;
+    }
+
     // Check what the player has typed.
     //   fuzzy: false while typing (exact matches only), true on Enter (typos forgiven).
     // A name shared by several answers (a surname like "Bush") names all of them.
@@ -85,6 +95,9 @@
       if (!ids) return fuzzy ? { type: "miss" } : null;
       const open = ids.filter((id) => !found.has(id));
       if (open.length === 0) return { type: "repeat", ids };
+      // While typing, don't fill in "Bell" if the player may be typing "Bellinger":
+      // wait for more letters, or for Enter.
+      if (!fuzzy && longerNameAhead(key, ids)) return null;
       open.forEach((id) => found.add(id));
       return { type: "found", ids: open };
     }

@@ -138,6 +138,20 @@ body {
 .variant-pick button[aria-checked="true"] { border-color: var(--brand); background: var(--surface); box-shadow: inset 0 0 0 1px var(--brand); }
 :root[data-theme="dark"] .variant-pick button[aria-checked="true"] { border-color: #8fb2ff; box-shadow: inset 0 0 0 1px #8fb2ff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .variant-pick button[aria-checked="true"] { border-color: #8fb2ff; box-shadow: inset 0 0 0 1px #8fb2ff; } }
+.variant-pick.as-select { flex-direction: column; gap: 6px; }
+.variant-pick.as-select label { font-weight: 600; }
+.variant-pick select {
+  font: inherit; font-size: 17px; padding: 10px 12px; border-radius: var(--radius);
+  border: 2px solid var(--brand); background: var(--surface); color: var(--ink); width: 100%;
+}
+.board[data-layout="trios"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.board[data-layout="tens"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 700px) { .board[data-layout="tens"] { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.board .group-head {
+  grid-column: 1 / -1; margin: 8px 0 0; font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted);
+}
+.board .group-head:first-child { margin-top: 0; }
 .timepick { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; font-weight: 600; }
 .stepper { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--bg); }
 .stepper button {

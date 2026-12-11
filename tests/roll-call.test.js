@@ -134,3 +134,63 @@ test("the quizmaster can tick answers off and undo a mis-tap", () => {
   assert.equal(game.unaided(), 1);
   assert.equal(game.missed().length, 25);
 });
+
+const { MLB_TEAMS } = require("../roll-call/js/quizzes/mlb-teams.js");
+const { MLB_DECADES } = require("../roll-call/js/quizzes/mlb-decades.js");
+
+// Play a variant the way the app does: its own slots and answers.
+const variantQuiz = (q, v) => ({ ...q, id: `${q.id}:${v.id}`, slots: v.slots, answers: v.answers });
+
+test("MLB lists cover every team and decade, five categories each", () => {
+  assert.equal(MLB_TEAMS.variants.length, 30);
+  assert.deepEqual(MLB_DECADES.variants.map((v) => v.id), ["2000s", "2010s", "2020s"]);
+  for (const [q, top] of [[MLB_TEAMS, 3], [MLB_DECADES, 10]]) {
+    for (const v of q.variants) {
+      const groups = {};
+      for (const s of v.slots) {
+        assert.ok(v.answers[s.answer], `${v.label}: ${s.answer} has no answer`);
+        groups[s.group] = (groups[s.group] || 0) + 1;
+      }
+      assert.equal(Object.keys(groups).length, 5, `${v.label} categories`);
+      for (const [g, n] of Object.entries(groups)) assert.ok(n >= top, `${v.label} ${g} has ${n}`);
+    }
+  }
+});
+
+test("known franchise leaders", () => {
+  const nyy = MLB_TEAMS.variants.find((v) => v.label === "New York Yankees");
+  const top = (group) => nyy.answers[nyy.slots.find((s) => s.group === group).answer].name;
+  assert.equal(top("Home runs"), "Babe Ruth");
+  assert.equal(top("Hits"), "Derek Jeter");
+  assert.equal(top("Pitching wins"), "Whitey Ford");
+});
+
+test("every MLB player can be typed in, letter by letter", () => {
+  for (const q of [MLB_TEAMS, MLB_DECADES]) {
+    for (const v of q.variants) {
+      const game = RollCall.createGame(variantQuiz(q, v));
+      for (const [id, answer] of Object.entries(v.answers)) {
+        if (game.isFound(id)) continue; // filled by a shared surname
+        const name = answer.name;
+        let done = false;
+        for (let i = 1; i <= name.length && !done; i++) {
+          const r = game.guess(name.slice(0, i));
+          done = r && r.type === "found";
+        }
+        if (!done) game.guess(name, { fuzzy: true }); // Enter
+        assert.ok(game.isFound(id), `${v.label}: can't type ${name}`);
+      }
+      assert.ok(game.isComplete(), v.label);
+    }
+  }
+});
+
+test("a short name waits while it could be the start of a longer one", () => {
+  const quiz = { answers: { bell: { name: "Jay Bell", accept: ["Bell"] }, bellinger: { name: "Cody Bellinger", accept: ["Bellinger"] } } };
+  const game = RollCall.createGame(quiz);
+  assert.equal(game.guess("Bell"), null, "might be Bellinger");
+  assert.deepEqual(game.guess("Bellinger").ids, ["bellinger"]);
+  assert.deepEqual(game.guess("Bell").ids, ["bell"], "fills in once Bellinger is named");
+  const game2 = RollCall.createGame(quiz);
+  assert.deepEqual(game2.guess("Bell", { fuzzy: true }).ids, ["bell"], "Enter fills it in");
+});

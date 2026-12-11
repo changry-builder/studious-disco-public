@@ -38,6 +38,20 @@ presidencies.
 - **Hints**: tap a box to see that president's initials ("A. L." for Lincoln), or turn
   on 💡 Hints at the top to see them all.
 
+**MLB Team Leaders** (type it): pick one of the 30 teams and name its all-time top 3
+in games played, hits, home runs, pitching wins and pitching strikeouts. Totals include
+the franchise's earlier cities and names (the Athletics' Philadelphia and Kansas City
+years, the Nationals' Expos years).
+
+**MLB Decade Challenge** (type it): the top 10 across all of MLB in the same five
+categories, for the 2000s, the 2010s or the 2020s so far.
+
+Both MLB games show each player's total in their box, list everyone tied at the cut-off,
+and fill a player in everywhere they appear. The stats come from the
+[Lahman Baseball Database](https://sabr.org/lahman-database/) (CC BY-SA 3.0), through
+the 2025 season. To update them, download the `.RData` tables listed at the top of
+`roll-call/scripts/build-mlb.py` and run it; it rewrites `js/quizzes/mlb-*.js`.
+
 **Say it** (two players): the quizmaster holds the phone and the player answers out
 loud. **Constitutional Amendments** asks for either the Bill of Rights (1st–10th) or
 all 27; pick on the start card. Each choice has its own time limit and best scores.

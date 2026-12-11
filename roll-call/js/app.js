@@ -106,9 +106,10 @@
   function choose(variant) {
     quiz = base;
     if (variant) {
-      const slots = base.slots.slice(0, variant.count || base.slots.length);
+      // A variant either has its own list, or plays the first `count` of the quiz's.
+      const slots = variant.slots || base.slots.slice(0, variant.count || base.slots.length);
       const answers = {};
-      for (const s of slots) answers[s.answer] = base.answers[s.answer];
+      for (const s of slots) answers[s.answer] = (variant.answers || base.answers)[s.answer];
       quiz = { ...base, id: `${base.id}:${variant.id}`, prompt: variant.prompt,
         seconds: variant.seconds || base.seconds, slots, answers };
       store(`rollcall:variant:${base.id}`, variant.id);
@@ -125,6 +126,27 @@
   function renderVariants(current) {
     el.variants.innerHTML = "";
     el.variants.hidden = !base.variants;
+    el.variants.classList.toggle("as-select", base.picker === "select");
+    if (base.picker === "select") {
+      // A long list (like 30 teams) is a dropdown rather than buttons.
+      const label = document.createElement("label");
+      label.textContent = base.pickerLabel || "Choose";
+      const select = document.createElement("select");
+      select.id = "variant-select";
+      label.htmlFor = select.id;
+      for (const v of base.variants) {
+        const option = document.createElement("option");
+        option.value = v.id;
+        option.textContent = v.label;
+        option.selected = v === current;
+        select.appendChild(option);
+      }
+      select.addEventListener("change", () => {
+        if (state !== "playing") choose(base.variants.find((v) => v.id === select.value));
+      });
+      el.variants.append(label, select);
+      return;
+    }
     for (const v of base.variants || []) {
       const b = document.createElement("button");
       b.type = "button";
@@ -141,7 +163,18 @@
   // ---- board ----
   function renderBoard() {
     el.board.innerHTML = "";
+    // Grouped lists line up better with a fixed number of columns (see style.css).
+    if (quiz.layout) el.board.dataset.layout = quiz.layout;
+    else delete el.board.dataset.layout;
+    let group = null;
     quiz.slots.forEach((slot, i) => {
+      if (slot.group && slot.group !== group) {
+        group = slot.group;
+        const head = document.createElement("li");
+        head.className = "group-head";
+        head.textContent = group;
+        el.board.appendChild(head);
+      }
       const answer = quiz.answers[slot.answer];
       const li = document.createElement("li");
       li.className = "slot";
@@ -316,7 +349,10 @@
     if (!result) return;
     if (result.type === "found") {
       result.ids.forEach((id) => { fill(id, "found"); flash(id); });
-      const nums = quiz.slots.filter((s) => result.ids.includes(s.answer)).map((s) => s.label).join(", ");
+      const hit = quiz.slots.filter((s) => result.ids.includes(s.answer));
+      const nums = hit[0] && hit[0].group
+        ? [...new Set(hit.map((s) => s.group))].join(", ")
+        : hit.map((s) => s.label).join(", ");
       const names = result.ids.map((id) => quiz.answers[id].name).join(" & ");
       say(`✓ ${names} (${nums})`, "good");
       el.guess.value = "";
@@ -368,7 +404,7 @@
     const row = Math.floor(first / columns);
     if (row <= firstOpenRow) return;
     firstOpenRow = row;
-    const target = el.board.children[first];
+    const target = el.board.querySelectorAll(".slot")[first];
     const top = target.offsetTop - el.board.offsetTop;
     el.scroller.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
