@@ -35,7 +35,7 @@ presidencies.
 - Misspelled? Press `Enter` and small typos are forgiven ("Eisenhauer").
 - The board is a compact grid. Only the board scrolls, so the typing box stays at the top,
   and once every box above a row is filled, the board scrolls that row to the top.
-- **Hints**: tap a box to see that president's initials ("A. L." for Lincoln), or turn
+- **Hints**: tap the 💡 on a box to see that president's initials ("A. L." for Lincoln), or turn
   on 💡 Hints at the top to see them all.
 
 **MLB Team Leaders** (type it): pick one of the 30 teams and name its all-time top 3

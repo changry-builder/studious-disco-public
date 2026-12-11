@@ -13,7 +13,7 @@
  "instructions": [
   "Pick a decade, then name the top 10 players across all of MLB in each category. Each box shows the player's total for that decade.",
   "Type a last name and it fills in everywhere that player appears. If two players share a last name, both fill in; add a first name to pick one. Press Enter to try a misspelled name.",
-  "Stuck? Tap a box to see the player's initials, or turn on <strong>Hints</strong> at the top for all of them.",
+  "Stuck? Tap the 💡 on a box to see that player's initials (“D. J.” for Derek Jeter), or turn on <strong>Hints</strong> at the top for all of them. At the end you'll see which ones needed a hint.",
   "Regular-season totals through the 2025 season. Ties at 10th are all included."
  ],
  "variants": [

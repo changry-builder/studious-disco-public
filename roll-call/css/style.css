@@ -198,6 +198,12 @@ body {
 .slot .num { grid-area: num; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.65rem; line-height: 1.2; }
 .slot .name { grid-area: name; font-weight: 600; font-size: 0.8rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
 .slot .name:empty::before { content: ""; display: block; height: 0.85em; width: 85%; border-bottom: 2px dotted var(--line); }
+/* Type-it quizzes: a 💡 on each unnamed box says it can be tapped for the initials. */
+[data-mode="type"] .slot { position: relative; }
+[data-mode="type"].playing:not(.hints-on) .slot:not(.found):not(.show-hint)::after {
+  content: "💡"; position: absolute; top: 3px; right: 4px;
+  font-size: 0.7rem; line-height: 1; opacity: 0.6; pointer-events: none;
+}
 .hints-on .slot .name:empty::before,
 .slot.show-hint .name:empty::before {
   content: attr(data-hint);

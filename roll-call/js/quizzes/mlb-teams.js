@@ -15,7 +15,7 @@
  "instructions": [
   "Pick a team, then name its all-time top 3 in each category. Each box shows the player's total.",
   "Type a last name and it fills in everywhere that player appears. If two players share a last name, both fill in; add a first name to pick one. Press Enter to try a misspelled name.",
-  "Stuck? Tap a box to see the player's initials, or turn on <strong>Hints</strong> at the top for all of them.",
+  "Stuck? Tap the 💡 on a box to see that player's initials (“D. J.” for Derek Jeter), or turn on <strong>Hints</strong> at the top for all of them. At the end you'll see which ones needed a hint.",
   "Totals include the franchise's earlier cities and names, through the 2025 season."
  ],
  "variants": [
