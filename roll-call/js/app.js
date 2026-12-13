@@ -195,7 +195,9 @@
         li.querySelector(".hint-text").textContent = `Hint: ${answer.hint}`;
       } else {
         li.innerHTML = `<span class="num">${slot.label}</span><span class="name"></span><span class="sub">${slot.sub}</span>`;
-        li.querySelector(".name").dataset.hint = RollCall.initials(answer.name);
+        // The hint is the initials, plus any extra clue (like an MLB player's teams) on a second line.
+        li.querySelector(".name").dataset.hint =
+          RollCall.initials(answer.name) + (answer.clue ? `\n${answer.clue}` : "");
       }
       el.board.appendChild(li);
     });

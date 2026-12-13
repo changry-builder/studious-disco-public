@@ -207,6 +207,8 @@ body {
 .hints-on .slot .name:empty::before,
 .slot.show-hint .name:empty::before {
   content: attr(data-hint);
+  white-space: pre-line;
+  line-height: 1.25;
   height: auto;
   width: auto;
   border: 0;

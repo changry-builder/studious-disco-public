@@ -44,7 +44,8 @@ the franchise's earlier cities and names (the Athletics' Philadelphia and Kansas
 years, the Nationals' Expos years).
 
 **MLB Decade Challenge** (type it): the top 10 across all of MLB in the same five
-categories, for the 2000s, the 2010s or the 2020s so far.
+categories, for the 2000s, the 2010s or the 2020s so far. Its hints add the teams each player
+played for in that decade, in order ("D. J. · NYY").
 
 Both MLB games show each player's total in their box, list everyone tied at the cut-off,
 and fill a player in everywhere they appear. The stats come from the

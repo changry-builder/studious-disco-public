@@ -54,6 +54,19 @@ first_year = int(tables["Batting"].yearID.min())
 last_year = int(tables["Batting"].yearID.max())
 
 
+# Lahman team codes → the abbreviations fans know, as the teams were named at the time.
+TEAM_ABBR = {"ANA": "LAA", "CHA": "CWS", "CHN": "CHC", "FLO": "FLA", "KCA": "KC", "LAN": "LAD",
+             "NYA": "NYY", "NYN": "NYM", "SDN": "SD", "SFN": "SF", "SLN": "STL", "TBA": "TB",
+             "WAS": "WSH"}
+
+
+def teams_played_for(rows_by_table, pid):
+    """The teams a player appeared for in these rows, in the order they joined them."""
+    stints = pd.concat([df[df.playerID == pid][["yearID", "stint", "teamID"]] for df in rows_by_table.values()])
+    order = stints.sort_values(["yearID", "stint"]).teamID.map(lambda t: TEAM_ABBR.get(t, t))
+    return ", ".join(order.drop_duplicates())  # Anaheim and LA Angels are both LAA
+
+
 # Extra spellings that count.
 ALIASES = {"suzukic01": ["Ichiro"]}
 
@@ -110,6 +123,9 @@ def write(filename, var, quiz):
                 f"}})(this);\n")
 
 
+DECADE_HINT_TEXT = ("Stuck? Tap the 💡 on a box to see that player's initials and the teams they played "
+                    "for that decade (“D. J. · NYY” for Derek Jeter), or turn on <strong>Hints</strong> at "
+                    "the top for all of them. At the end you'll see which ones needed a hint.")
 HINT_TEXT = ("Stuck? Tap the 💡 on a box to see that player's initials (“D. J.” for Derek Jeter), "
              "or turn on <strong>Hints</strong> at the top for all of them. At the end you'll see "
              "which ones needed a hint.")
@@ -150,6 +166,8 @@ for start in (2000, 2010, 2020):
     print(f"{start}s", file=sys.stderr)
     rows = {t: df[(df.yearID >= start) & (df.yearID <= end) & df.lgID.isin(MLB)] for t, df in tables.items()}
     answers, slots = board(rows, 10)
+    for pid, answer in answers.items():
+        answer["clue"] = teams_played_for(rows, pid)  # shown with the initials as a hint
     check_names(f"{start}s", answers)
     so_far = " so far" if end < start + 9 else ""
     decade_variants.append({"id": f"{start}s", "label": f"{start}s", "sub": f"{start}–{end}{so_far}",
@@ -163,7 +181,7 @@ write("mlb-decades.js", "MLB_DECADES", {
     "instructions": [
         "Pick a decade, then name the top 10 players across all of MLB in each category. Each box shows the player's total for that decade.",
         "Type a last name and it fills in everywhere that player appears. If two players share a last name, both fill in; add a first name to pick one. Press Enter to try a misspelled name.",
-        HINT_TEXT,
+        DECADE_HINT_TEXT,
         f"Regular-season totals through the {last_year} season. Ties at 10th are all included.",
     ],
     "variants": decade_variants,

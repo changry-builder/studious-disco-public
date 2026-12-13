@@ -13,7 +13,7 @@
  "instructions": [
   "Pick a decade, then name the top 10 players across all of MLB in each category. Each box shows the player's total for that decade.",
   "Type a last name and it fills in everywhere that player appears. If two players share a last name, both fill in; add a first name to pick one. Press Enter to try a misspelled name.",
-  "Stuck? Tap the 💡 on a box to see that player's initials (“D. J.” for Derek Jeter), or turn on <strong>Hints</strong> at the top for all of them. At the end you'll see which ones needed a hint.",
+  "Stuck? Tap the 💡 on a box to see that player's initials and the teams they played for that decade (“D. J. · NYY” for Derek Jeter), or turn on <strong>Hints</strong> at the top for all of them. At the end you'll see which ones needed a hint.",
   "Regular-season totals through the 2025 season. Ties at 10th are all included."
  ],
  "variants": [
@@ -30,7 +30,8 @@
      "accept": [
       "Miguel Tejada",
       "Tejada"
-     ]
+     ],
+     "clue": "OAK, BAL, HOU"
     },
     "abreubo01": {
      "name": "Bobby Abreu",
@@ -38,7 +39,8 @@
      "accept": [
       "Abreu",
       "Bobby Abreu"
-     ]
+     ],
+     "clue": "PHI, NYY, LAA"
     },
     "cabreor01": {
      "name": "Orlando Cabrera",
@@ -46,7 +48,8 @@
      "accept": [
       "Cabrera",
       "Orlando Cabrera"
-     ]
+     ],
+     "clue": "MON, BOS, LAA, CWS, OAK, MIN"
     },
     "rodrial01": {
      "name": "Alex Rodriguez",
@@ -54,7 +57,8 @@
      "accept": [
       "Alex Rodriguez",
       "Rodriguez"
-     ]
+     ],
+     "clue": "SEA, TEX, NYY"
     },
     "leeca01": {
      "name": "Carlos Lee",
@@ -62,7 +66,8 @@
      "accept": [
       "Carlos Lee",
       "Lee"
-     ]
+     ],
+     "clue": "CWS, MIL, TEX, HOU"
     },
     "jeterde01": {
      "name": "Derek Jeter",
@@ -70,7 +75,8 @@
      "accept": [
       "Derek Jeter",
       "Jeter"
-     ]
+     ],
+     "clue": "NYY"
     },
     "damonjo01": {
      "name": "Johnny Damon",
@@ -78,7 +84,8 @@
      "accept": [
       "Damon",
       "Johnny Damon"
-     ]
+     ],
+     "clue": "KC, OAK, BOS, NYY"
     },
     "konerpa01": {
      "name": "Paul Konerko",
@@ -86,7 +93,8 @@
      "accept": [
       "Konerko",
       "Paul Konerko"
-     ]
+     ],
+     "clue": "CWS"
     },
     "berkmla01": {
      "name": "Lance Berkman",
@@ -94,7 +102,8 @@
      "accept": [
       "Berkman",
       "Lance Berkman"
-     ]
+     ],
+     "clue": "HOU"
     },
     "heltoto01": {
      "name": "Todd Helton",
@@ -102,7 +111,8 @@
      "accept": [
       "Helton",
       "Todd Helton"
-     ]
+     ],
+     "clue": "COL"
     },
     "kendaja01": {
      "name": "Jason Kendall",
@@ -110,7 +120,8 @@
      "accept": [
       "Jason Kendall",
       "Kendall"
-     ]
+     ],
+     "clue": "PIT, OAK, CHC, MIL"
     },
     "suzukic01": {
      "name": "Ichiro Suzuki",
@@ -119,7 +130,8 @@
       "Ichiro",
       "Ichiro Suzuki",
       "Suzuki"
-     ]
+     ],
+     "clue": "SEA"
     },
     "guerrvl01": {
      "name": "Vladimir Guerrero",
@@ -127,7 +139,8 @@
      "accept": [
       "Guerrero",
       "Vladimir Guerrero"
-     ]
+     ],
+     "clue": "MON, LAA"
     },
     "pujolal01": {
      "name": "Albert Pujols",
@@ -135,7 +148,8 @@
      "accept": [
       "Albert Pujols",
       "Pujols"
-     ]
+     ],
+     "clue": "STL"
     },
     "thomeji01": {
      "name": "Jim Thome",
@@ -143,7 +157,8 @@
      "accept": [
       "Jim Thome",
       "Thome"
-     ]
+     ],
+     "clue": "CLE, PHI, CWS, LAD"
     },
     "ramirma02": {
      "name": "Manny Ramirez",
@@ -151,7 +166,8 @@
      "accept": [
       "Manny Ramirez",
       "Ramirez"
-     ]
+     ],
+     "clue": "CLE, BOS, LAD"
     },
     "delgaca01": {
      "name": "Carlos Delgado",
@@ -159,7 +175,8 @@
      "accept": [
       "Carlos Delgado",
       "Delgado"
-     ]
+     ],
+     "clue": "TOR, FLA, NYM"
     },
     "bondsba01": {
      "name": "Barry Bonds",
@@ -167,7 +184,8 @@
      "accept": [
       "Barry Bonds",
       "Bonds"
-     ]
+     ],
+     "clue": "SF"
     },
     "dunnad01": {
      "name": "Adam Dunn",
@@ -175,7 +193,8 @@
      "accept": [
       "Adam Dunn",
       "Dunn"
-     ]
+     ],
+     "clue": "CIN, ARI, WSH"
     },
     "jonesan01": {
      "name": "Andruw Jones",
@@ -183,7 +202,8 @@
      "accept": [
       "Andruw Jones",
       "Jones"
-     ]
+     ],
+     "clue": "ATL, LAD, TEX"
     },
     "pettian01": {
      "name": "Andy Pettitte",
@@ -191,7 +211,8 @@
      "accept": [
       "Andy Pettitte",
       "Pettitte"
-     ]
+     ],
+     "clue": "NYY, HOU"
     },
     "johnsra05": {
      "name": "Randy Johnson",
@@ -199,7 +220,8 @@
      "accept": [
       "Johnson",
       "Randy Johnson"
-     ]
+     ],
+     "clue": "ARI, NYY, SF"
     },
     "moyerja01": {
      "name": "Jamie Moyer",
@@ -207,7 +229,8 @@
      "accept": [
       "Jamie Moyer",
       "Moyer"
-     ]
+     ],
+     "clue": "SEA, PHI"
     },
     "hallaro01": {
      "name": "Roy Halladay",
@@ -215,7 +238,8 @@
      "accept": [
       "Halladay",
       "Roy Halladay"
-     ]
+     ],
+     "clue": "TOR"
     },
     "oswalro01": {
      "name": "Roy Oswalt",
@@ -223,7 +247,8 @@
      "accept": [
       "Oswalt",
       "Roy Oswalt"
-     ]
+     ],
+     "clue": "HOU"
     },
     "hudsoti01": {
      "name": "Tim Hudson",
@@ -231,7 +256,8 @@
      "accept": [
       "Hudson",
       "Tim Hudson"
-     ]
+     ],
+     "clue": "OAK, ATL"
     },
     "sabatcc01": {
      "name": "CC Sabathia",
@@ -239,7 +265,8 @@
      "accept": [
       "CC Sabathia",
       "Sabathia"
-     ]
+     ],
+     "clue": "CLE, MIL, NYY"
     },
     "buehrma01": {
      "name": "Mark Buehrle",
@@ -247,7 +274,8 @@
      "accept": [
       "Buehrle",
       "Mark Buehrle"
-     ]
+     ],
+     "clue": "CWS"
     },
     "mussimi01": {
      "name": "Mike Mussina",
@@ -255,7 +283,8 @@
      "accept": [
       "Mike Mussina",
       "Mussina"
-     ]
+     ],
+     "clue": "BAL, NYY"
     },
     "maddugr01": {
      "name": "Greg Maddux",
@@ -263,7 +292,8 @@
      "accept": [
       "Greg Maddux",
       "Maddux"
-     ]
+     ],
+     "clue": "ATL, CHC, LAD, SD"
     },
     "vazquja01": {
      "name": "Javier Vazquez",
@@ -271,7 +301,8 @@
      "accept": [
       "Javier Vazquez",
       "Vazquez"
-     ]
+     ],
+     "clue": "MON, NYY, ARI, CWS, ATL"
     },
     "santajo01": {
      "name": "Johan Santana",
@@ -279,7 +310,8 @@
      "accept": [
       "Johan Santana",
       "Santana"
-     ]
+     ],
+     "clue": "MIN, NYM"
     },
     "martipe02": {
      "name": "Pedro Martinez",
@@ -287,7 +319,8 @@
      "accept": [
       "Martinez",
       "Pedro Martinez"
-     ]
+     ],
+     "clue": "BOS, NYM, PHI"
     },
     "schilcu01": {
      "name": "Curt Schilling",
@@ -295,7 +328,8 @@
      "accept": [
       "Curt Schilling",
       "Schilling"
-     ]
+     ],
+     "clue": "PHI, ARI, BOS"
     },
     "zitoba01": {
      "name": "Barry Zito",
@@ -303,7 +337,8 @@
      "accept": [
       "Barry Zito",
       "Zito"
-     ]
+     ],
+     "clue": "OAK, SF"
     }
    },
    "slots": [
@@ -628,7 +663,8 @@
      "accept": [
       "Adam Jones",
       "Jones"
-     ]
+     ],
+     "clue": "BAL, ARI"
     },
     "markani01": {
      "name": "Nick Markakis",
@@ -636,7 +672,8 @@
      "accept": [
       "Markakis",
       "Nick Markakis"
-     ]
+     ],
+     "clue": "BAL, ATL"
     },
     "andruel01": {
      "name": "Elvis Andrus",
@@ -644,7 +681,8 @@
      "accept": [
       "Andrus",
       "Elvis Andrus"
-     ]
+     ],
+     "clue": "TEX"
     },
     "castrst01": {
      "name": "Starlin Castro",
@@ -652,7 +690,8 @@
      "accept": [
       "Castro",
       "Starlin Castro"
-     ]
+     ],
+     "clue": "CHC, NYY, MIA"
     },
     "desmoia01": {
      "name": "Ian Desmond",
@@ -660,7 +699,8 @@
      "accept": [
       "Desmond",
       "Ian Desmond"
-     ]
+     ],
+     "clue": "WSH, TEX, COL"
     },
     "mccutan01": {
      "name": "Andrew McCutchen",
@@ -668,7 +708,8 @@
      "accept": [
       "Andrew McCutchen",
       "McCutchen"
-     ]
+     ],
+     "clue": "PIT, SF, NYY, PHI"
     },
     "canoro01": {
      "name": "Robinson Cano",
@@ -676,7 +717,8 @@
      "accept": [
       "Cano",
       "Robinson Cano"
-     ]
+     ],
+     "clue": "NYY, SEA, NYM"
     },
     "santaca01": {
      "name": "Carlos Santana",
@@ -684,7 +726,8 @@
      "accept": [
       "Carlos Santana",
       "Santana"
-     ]
+     ],
+     "clue": "CLE, PHI"
     },
     "pujolal01": {
      "name": "Albert Pujols",
@@ -692,7 +735,8 @@
      "accept": [
       "Albert Pujols",
       "Pujols"
-     ]
+     ],
+     "clue": "STL, LAA"
     },
     "vottojo01": {
      "name": "Joey Votto",
@@ -700,7 +744,8 @@
      "accept": [
       "Joey Votto",
       "Votto"
-     ]
+     ],
+     "clue": "CIN"
     },
     "cabremi01": {
      "name": "Miguel Cabrera",
@@ -708,7 +753,8 @@
      "accept": [
       "Cabrera",
       "Miguel Cabrera"
-     ]
+     ],
+     "clue": "DET"
     },
     "altuvjo01": {
      "name": "Jose Altuve",
@@ -716,7 +762,8 @@
      "accept": [
       "Altuve",
       "Jose Altuve"
-     ]
+     ],
+     "clue": "HOU"
     },
     "cruzne02": {
      "name": "Nelson Cruz",
@@ -724,7 +771,8 @@
      "accept": [
       "Cruz",
       "Nelson Cruz"
-     ]
+     ],
+     "clue": "TEX, BAL, SEA, MIN"
     },
     "encared01": {
      "name": "Edwin Encarnacion",
@@ -732,7 +780,8 @@
      "accept": [
       "Edwin Encarnacion",
       "Encarnacion"
-     ]
+     ],
+     "clue": "TOR, CLE, SEA, NYY"
     },
     "stantmi03": {
      "name": "Giancarlo Stanton",
@@ -740,7 +789,8 @@
      "accept": [
       "Giancarlo Stanton",
       "Stanton"
-     ]
+     ],
+     "clue": "FLA, MIA, NYY"
     },
     "bautijo02": {
      "name": "Jose Bautista",
@@ -748,7 +798,8 @@
      "accept": [
       "Bautista",
       "Jose Bautista"
-     ]
+     ],
+     "clue": "TOR, ATL, NYM, PHI"
     },
     "troutmi01": {
      "name": "Mike Trout",
@@ -756,7 +807,8 @@
      "accept": [
       "Mike Trout",
       "Trout"
-     ]
+     ],
+     "clue": "LAA"
     },
     "bruceja01": {
      "name": "Jay Bruce",
@@ -764,7 +816,8 @@
      "accept": [
       "Bruce",
       "Jay Bruce"
-     ]
+     ],
+     "clue": "CIN, NYM, CLE, SEA, PHI"
     },
     "davisch02": {
      "name": "Chris Davis",
@@ -772,7 +825,8 @@
      "accept": [
       "Chris Davis",
       "Davis"
-     ]
+     ],
+     "clue": "TEX, BAL"
     },
     "uptonju01": {
      "name": "Justin Upton",
@@ -780,7 +834,8 @@
      "accept": [
       "Justin Upton",
       "Upton"
-     ]
+     ],
+     "clue": "ARI, ATL, SD, DET, LAA"
     },
     "scherma01": {
      "name": "Max Scherzer",
@@ -788,7 +843,8 @@
      "accept": [
       "Max Scherzer",
       "Scherzer"
-     ]
+     ],
+     "clue": "DET, WSH"
     },
     "verlaju01": {
      "name": "Justin Verlander",
@@ -796,7 +852,8 @@
      "accept": [
       "Justin Verlander",
       "Verlander"
-     ]
+     ],
+     "clue": "DET, HOU"
     },
     "kershcl01": {
      "name": "Clayton Kershaw",
@@ -804,7 +861,8 @@
      "accept": [
       "Clayton Kershaw",
       "Kershaw"
-     ]
+     ],
+     "clue": "LAD"
     },
     "greinza01": {
      "name": "Zack Greinke",
@@ -812,7 +870,8 @@
      "accept": [
       "Greinke",
       "Zack Greinke"
-     ]
+     ],
+     "clue": "KC, MIL, LAA, LAD, ARI, HOU"
     },
     "lestejo01": {
      "name": "Jon Lester",
@@ -820,7 +879,8 @@
      "accept": [
       "Jon Lester",
       "Lester"
-     ]
+     ],
+     "clue": "BOS, OAK, CHC"
     },
     "priceda01": {
      "name": "David Price",
@@ -828,7 +888,8 @@
      "accept": [
       "David Price",
       "Price"
-     ]
+     ],
+     "clue": "TB, DET, TOR, BOS"
     },
     "porceri01": {
      "name": "Rick Porcello",
@@ -836,7 +897,8 @@
      "accept": [
       "Porcello",
       "Rick Porcello"
-     ]
+     ],
+     "clue": "DET, BOS"
     },
     "gonzagi01": {
      "name": "Gio Gonzalez",
@@ -844,7 +906,8 @@
      "accept": [
       "Gio Gonzalez",
       "Gonzalez"
-     ]
+     ],
+     "clue": "OAK, WSH, MIL"
     },
     "bumgama01": {
      "name": "Madison Bumgarner",
@@ -852,7 +915,8 @@
      "accept": [
       "Bumgarner",
       "Madison Bumgarner"
-     ]
+     ],
+     "clue": "SF"
     },
     "wainwad01": {
      "name": "Adam Wainwright",
@@ -860,7 +924,8 @@
      "accept": [
       "Adam Wainwright",
       "Wainwright"
-     ]
+     ],
+     "clue": "STL"
     },
     "salech01": {
      "name": "Chris Sale",
@@ -868,7 +933,8 @@
      "accept": [
       "Chris Sale",
       "Sale"
-     ]
+     ],
+     "clue": "CWS, BOS"
     },
     "hamelco01": {
      "name": "Cole Hamels",
@@ -876,7 +942,8 @@
      "accept": [
       "Cole Hamels",
       "Hamels"
-     ]
+     ],
+     "clue": "PHI, TEX, CHC"
     },
     "hernafe02": {
      "name": "Felix Hernandez",
@@ -884,7 +951,8 @@
      "accept": [
       "Felix Hernandez",
       "Hernandez"
-     ]
+     ],
+     "clue": "SEA"
     }
    },
    "slots": [
@@ -1203,7 +1271,8 @@
      "accept": [
       "Matt Olson",
       "Olson"
-     ]
+     ],
+     "clue": "OAK, ATL"
     },
     "guerrvl02": {
      "name": "Vladimir Guerrero Jr.",
@@ -1212,7 +1281,8 @@
       "Guerrero",
       "Vladimir Guerrero",
       "Vladimir Guerrero Jr."
-     ]
+     ],
+     "clue": "TOR"
     },
     "alonspe01": {
      "name": "Pete Alonso",
@@ -1220,7 +1290,8 @@
      "accept": [
       "Alonso",
       "Pete Alonso"
-     ]
+     ],
+     "clue": "NYM"
     },
     "ramirjo01": {
      "name": "Jose Ramirez",
@@ -1228,7 +1299,8 @@
      "accept": [
       "Jose Ramirez",
       "Ramirez"
-     ]
+     ],
+     "clue": "CLE"
     },
     "swansda01": {
      "name": "Dansby Swanson",
@@ -1236,7 +1308,8 @@
      "accept": [
       "Dansby Swanson",
       "Swanson"
-     ]
+     ],
+     "clue": "ATL, CHC"
     },
     "freemfr01": {
      "name": "Freddie Freeman",
@@ -1244,7 +1317,8 @@
      "accept": [
       "Freddie Freeman",
       "Freeman"
-     ]
+     ],
+     "clue": "ATL, LAD"
     },
     "suareeu01": {
      "name": "Eugenio Suarez",
@@ -1252,7 +1326,8 @@
      "accept": [
       "Eugenio Suarez",
       "Suarez"
-     ]
+     ],
+     "clue": "CIN, SEA, ARI"
     },
     "sotoju01": {
      "name": "Juan Soto",
@@ -1260,7 +1335,8 @@
      "accept": [
       "Juan Soto",
       "Soto"
-     ]
+     ],
+     "clue": "WSH, SD, NYY, NYM"
     },
     "semiema01": {
      "name": "Marcus Semien",
@@ -1268,7 +1344,8 @@
      "accept": [
       "Marcus Semien",
       "Semien"
-     ]
+     ],
+     "clue": "OAK, TOR, TEX"
     },
     "happia01": {
      "name": "Ian Happ",
@@ -1276,7 +1353,8 @@
      "accept": [
       "Happ",
       "Ian Happ"
-     ]
+     ],
+     "clue": "CHC"
     },
     "turnetr01": {
      "name": "Trea Turner",
@@ -1284,7 +1362,8 @@
      "accept": [
       "Trea Turner",
       "Turner"
-     ]
+     ],
+     "clue": "WSH, LAD, PHI"
     },
     "arraelu01": {
      "name": "Luis Arraez",
@@ -1292,7 +1371,8 @@
      "accept": [
       "Arraez",
       "Luis Arraez"
-     ]
+     ],
+     "clue": "MIN, MIA, SD"
     },
     "machama01": {
      "name": "Manny Machado",
@@ -1300,7 +1380,8 @@
      "accept": [
       "Machado",
       "Manny Machado"
-     ]
+     ],
+     "clue": "SD"
     },
     "goldspa01": {
      "name": "Paul Goldschmidt",
@@ -1308,7 +1389,8 @@
      "accept": [
       "Goldschmidt",
       "Paul Goldschmidt"
-     ]
+     ],
+     "clue": "STL, NYY"
     },
     "ohtansh01": {
      "name": "Shohei Ohtani",
@@ -1316,7 +1398,8 @@
      "accept": [
       "Ohtani",
       "Shohei Ohtani"
-     ]
+     ],
+     "clue": "LAA, LAD"
     },
     "deverra01": {
      "name": "Rafael Devers",
@@ -1324,7 +1407,8 @@
      "accept": [
       "Devers",
       "Rafael Devers"
-     ]
+     ],
+     "clue": "BOS, SF"
     },
     "bichebo01": {
      "name": "Bo Bichette",
@@ -1332,7 +1416,8 @@
      "accept": [
       "Bichette",
       "Bo Bichette"
-     ]
+     ],
+     "clue": "TOR"
     },
     "judgeaa01": {
      "name": "Aaron Judge",
@@ -1340,7 +1425,8 @@
      "accept": [
       "Aaron Judge",
       "Judge"
-     ]
+     ],
+     "clue": "NYY"
     },
     "schwaky01": {
      "name": "Kyle Schwarber",
@@ -1348,7 +1434,8 @@
      "accept": [
       "Kyle Schwarber",
       "Schwarber"
-     ]
+     ],
+     "clue": "CHC, WSH, BOS, PHI"
     },
     "friedma01": {
      "name": "Max Fried",
@@ -1356,7 +1443,8 @@
      "accept": [
       "Fried",
       "Max Fried"
-     ]
+     ],
+     "clue": "ATL, NYY"
     },
     "valdefr01": {
      "name": "Framber Valdez",
@@ -1364,7 +1452,8 @@
      "accept": [
       "Framber Valdez",
       "Valdez"
-     ]
+     ],
+     "clue": "HOU"
     },
     "bassich01": {
      "name": "Chris Bassitt",
@@ -1372,7 +1461,8 @@
      "accept": [
       "Bassitt",
       "Chris Bassitt"
-     ]
+     ],
+     "clue": "OAK, NYM, TOR"
     },
     "wheelza01": {
      "name": "Zack Wheeler",
@@ -1380,7 +1470,8 @@
      "accept": [
       "Wheeler",
       "Zack Wheeler"
-     ]
+     ],
+     "clue": "PHI"
     },
     "webblo01": {
      "name": "Logan Webb",
@@ -1388,7 +1479,8 @@
      "accept": [
       "Logan Webb",
       "Webb"
-     ]
+     ],
+     "clue": "SF"
     },
     "gausmke01": {
      "name": "Kevin Gausman",
@@ -1396,7 +1488,8 @@
      "accept": [
       "Gausman",
       "Kevin Gausman"
-     ]
+     ],
+     "clue": "SF, TOR"
     },
     "berrijo01": {
      "name": "Jose Berrios",
@@ -1404,7 +1497,8 @@
      "accept": [
       "Berrios",
       "Jose Berrios"
-     ]
+     ],
+     "clue": "MIN, TOR"
     },
     "rodonca01": {
      "name": "Carlos Rodon",
@@ -1412,7 +1506,8 @@
      "accept": [
       "Carlos Rodon",
       "Rodon"
-     ]
+     ],
+     "clue": "CWS, SF, NYY"
     },
     "galleza01": {
      "name": "Zac Gallen",
@@ -1420,7 +1515,8 @@
      "accept": [
       "Gallen",
       "Zac Gallen"
-     ]
+     ],
+     "clue": "ARI"
     },
     "ceasedy01": {
      "name": "Dylan Cease",
@@ -1428,7 +1524,8 @@
      "accept": [
       "Cease",
       "Dylan Cease"
-     ]
+     ],
+     "clue": "CWS, SD"
     },
     "nolaaa01": {
      "name": "Aaron Nola",
@@ -1436,7 +1533,8 @@
      "accept": [
       "Aaron Nola",
       "Nola"
-     ]
+     ],
+     "clue": "PHI"
     },
     "burneco01": {
      "name": "Corbin Burnes",
@@ -1444,7 +1542,8 @@
      "accept": [
       "Burnes",
       "Corbin Burnes"
-     ]
+     ],
+     "clue": "MIL, BAL, ARI"
     },
     "castilu02": {
      "name": "Luis Castillo",
@@ -1452,7 +1551,8 @@
      "accept": [
       "Castillo",
       "Luis Castillo"
-     ]
+     ],
+     "clue": "CIN, SEA"
     },
     "mortoch02": {
      "name": "Charlie Morton",
@@ -1460,7 +1560,8 @@
      "accept": [
       "Charlie Morton",
       "Morton"
-     ]
+     ],
+     "clue": "TB, ATL, BAL, DET"
     }
    },
    "slots": [
