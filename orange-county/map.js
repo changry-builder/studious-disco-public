@@ -57,6 +57,7 @@
 
   const gWaves = el('g', { class: 'waves' }, svg);
   const gLand = el('g', { class: 'land' }, svg);
+  const gWater = el('g', { class: 'fine-water' }, svg);
   const gParks = el('g', { class: 'parks' }, svg);
   const gVillages = el('g', { class: 'villages' }, svg);
   const gHwy = el('g', { class: 'highways' }, svg);
@@ -89,6 +90,12 @@
 
   const gLeaders = el('g', { class: 'leaders' }, svg);
   const gYou = el('g', { class: 'you-g' }, svg);
+
+  // fine water (bays, harbors, islands) painted over the land so channels and islands read clearly
+  const wdefs = el('defs', {}, svg), wclip = el('clipPath', { id: 'landclip' }, wdefs);
+  el('path', { d: path(wildRings), 'clip-rule': 'evenodd' }, wclip);
+  gWater.setAttribute('clip-path', 'url(#landclip)');
+  Object.values(window.OC_WATER || {}).forEach(list => list.forEach(rings => el('path', { d: path(rings.map(r => r.map(proj))), class: 'fine-w', 'fill-rule': 'evenodd' }, gWater)));
 
   // parks: green fill with a visible border
   parks.forEach(pk => {
@@ -157,7 +164,7 @@
   const D2R = Math.PI / 180;
   // world group is rotated about the centre of the viewBox; labels and icons counter-rotate to stay upright
   const gWorld = el('g', { class: 'world' }, svg);
-  [gWaves, gLand, gParks, gVillages, gHwy, gLeaders, gLabels, gYou, gPlaces].forEach(g => gWorld.appendChild(g));
+  [gWaves, gLand, gWater, gParks, gVillages, gHwy, gLeaders, gLabels, gYou, gPlaces].forEach(g => gWorld.appendChild(g));
   const gShieldsLayer = $('.shields', svg); if (gShieldsLayer) gWorld.appendChild(gShieldsLayer);
   const upright = [];
   const collectUpright = () => { upright.length = 0; gWorld.querySelectorAll('.labels text').forEach(t => upright.push(t)); };

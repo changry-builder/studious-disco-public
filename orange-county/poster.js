@@ -76,6 +76,10 @@
   const hg = el('g', { 'clip-path': 'url(#land)' }, world);
   el('image', { href: HILL.f, x: HILL.m.x, y: HILL.m.y, width: HILL.m.w, height: HILL.m.h, preserveAspectRatio: 'none', opacity: irv ? 0.95 : 0.9 }, hg);
 
+  // fine water: bays, harbors and islands
+  const waterG = el('g', { 'clip-path': 'url(#land)' }, world);
+  Object.values(window.OC_WATER || {}).forEach(list => list.forEach(rings => el('path', { d: pathOf(rings.map(r => r.map(proj))), fill: '#a9d4e8', stroke: '#fff', 'stroke-width': 1.2, 'fill-rule': 'evenodd', 'stroke-linejoin': 'round', opacity: 1, ...NS_ }, waterG)));
+
   // contour lines (Irvine poster)
   if (irv && IRV.contours) {
     const cg = el('g', { 'clip-path': 'url(#land)', fill: 'none' }, world);

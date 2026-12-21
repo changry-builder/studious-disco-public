@@ -259,3 +259,5 @@ h1+.eyebrow{margin-top:2px}
 h3.inner{margin-top:16px}
 .steam{animation:steam 2.4s ease-in-out infinite alternate}
 @keyframes steam{from{opacity:.2;transform:translateY(1px)}to{opacity:.9;transform:translateY(-1.5px)}}
+
+.fine-w{fill:#bfe3f2;stroke:#fffdf8;stroke-width:1.2px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}

@@ -22,3 +22,6 @@ state are remembered in `localStorage`.
 - **Trip**: save places, reorder them, copy a share link (`?trip=id,id`) or open the route in Google Maps. Stored in `localStorage`.
 - **Layers**: beaches, food, events, libraries, shopping, highways, parks. Event dates vary yearly — always check the official site.
 - Neighborhood outlines (`tools/build-hoods.py`) come from OpenStreetMap (ODbL).
+
+## Posters
+Open `poster.html?p=county` or `poster.html?p=irvine` and use the browser's Print dialog (set paper to 24 x 36 in, margins none, background graphics on) or save as PDF. Terrain shading and contours come from AWS Terrain Tiles; bay/harbor water is traced from OpenStreetMap tiles (`water.js`). Data builders live in `tools/`.
