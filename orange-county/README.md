@@ -12,3 +12,7 @@ OSM city polygons extend offshore, so they are clipped to a land mask traced fro
 `tools/build-shapes.py` documents that step (it expects the raw boundary JSON and tiles it
 downloads/caches in a scratch folder; it is a record of the method, not a one-command build).
 Marker positions are approximate.
+
+Parks, highways, libraries and malls come from OpenStreetMap too (Nominatim lookups and an Overpass
+query for motorways). `tools/build-shapes-extras.py` records that step. Panel width and collapsed
+state are remembered in `localStorage`.

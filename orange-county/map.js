@@ -32,6 +32,14 @@
   const countyBB = bboxOf(outline);
   const places = D.places.map(pl => ({ ...pl, p: proj(pl.ll), region: cityById[pl.city].region }));
   const placeById = Object.fromEntries(places.map(p => [p.id, p]));
+  const pip = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if (((poly[i][1] > pt[1]) !== (poly[j][1] > pt[1])) && (pt[0] < (poly[j][0] - poly[i][0]) * (pt[1] - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0])) c = !c; return c; };
+  const parks = SH.parks.map(pk => {
+    const rings = pk.rings.map(r => r.map(proj)), c = proj(pk.label);
+    const home = D.cities.find(ct => pip(c, cityById[ct.id].rings[0]));
+    return { ...pk, rings, c, bb: bboxOf(rings.flat()), city: home && home.id, region: home && home.region, note: D.parkNotes[pk.id] };
+  });
+  const parkById = Object.fromEntries(parks.map(p => [p.id, p]));
+  const layers = { hwy: true, parks: true, lib: true, mall: true };
 
   /* ---------- build the SVG ---------- */
   const svg = $('#map');
@@ -45,6 +53,8 @@
 
   const gWaves = el('g', { class: 'waves' }, svg);
   const gLand = el('g', { class: 'land' }, svg);
+  const gParks = el('g', { class: 'parks' }, svg);
+  const gHwy = el('g', { class: 'highways' }, svg);
   const gRegionLabels = el('g', { class: 'region-labels' }, svg);
   const gLabels = el('g', { class: 'labels' }, svg);
   const gPlaces = el('g', { class: 'places' }, svg);
@@ -66,7 +76,7 @@
     const r = regionById[s.region];
     const shade = isWild ? 0 : ((s.id.charCodeAt(0) + s.id.length) % 5) * 3 - 6;
     const p = el('path', { d: path(s.rings), class: 'cell-shape', 'fill-rule': 'evenodd' }, g);
-    p.style.setProperty('--fill', isWild ? '#cfe3b4' : r.color);
+    p.style.setProperty('--fill', isWild ? '#d6d4ce' : r.color);
     p.style.setProperty('--shade', shade + '%');
     s.node = g;
     if (!isWild) {
@@ -85,11 +95,38 @@
     r.lc = [cx, cy];
   });
 
+  // parks: green fill with a visible border
+  parks.forEach(pk => {
+    pk.node = el('path', { d: path(pk.rings), class: 'park-shape' + (pk.rings.length ? '' : ' none') }, gParks);
+    pk.node.addEventListener('click', e => { e.stopPropagation(); openPark(pk.id); });
+    pk.label = el('text', { class: 'park-label hide', x: pk.c[0], y: pk.c[1] }, gLabels);
+    pk.label.textContent = pk.name;
+    const t = el('title', {}, pk.node); t.textContent = pk.name;
+  });
+
+  // highways: casing + fill, with route shields
+  const gShields = el('g', { class: 'shields' }, svg);
+  const hwys = Object.entries(SH.highways).map(([ref, lines]) => {
+    const pts = lines.map(l => l.map(proj));
+    const d = pts.map(l => 'M' + l.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')).join('');
+    el('path', { d, class: 'hwy-casing' }, gHwy); el('path', { d, class: 'hwy' }, gHwy);
+    const len = l => l.reduce((a, p, i) => i ? a + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0, 0);
+    // shield sits at the midpoint of the longest stretch
+    const longest = pts.slice().sort((a, b) => len(b) - len(a))[0];
+    let acc = 0, half = len(longest) / 2, pos = longest[0];
+    for (let i = 1; i < longest.length; i++) { const sl = Math.hypot(longest[i][0] - longest[i - 1][0], longest[i][1] - longest[i - 1][1]); if (acc + sl >= half) { const t = (half - acc) / sl; pos = [longest[i - 1][0] + t * (longest[i][0] - longest[i - 1][0]), longest[i - 1][1] + t * (longest[i][1] - longest[i - 1][1])]; break; } acc += sl; }
+    const w = ref.length * 6.2 + 10, interstate = ref.startsWith('I-');
+    const g = el('g', { class: 'shield', transform: `translate(${pos[0].toFixed(1)} ${pos[1].toFixed(1)})` }, gShields);
+    const inner = el('g', { class: 'pi' }, g);
+    inner.innerHTML = `<rect x="${-w / 2}" y="-8" width="${w}" height="16" rx="${interstate ? 5 : 8}" class="${interstate ? 'sh-i' : 'sh-s'}"/><text y="4" class="sh-t ${interstate ? 'on-i' : ''}">${ref}</text>`;
+    return { ref, pos, w, node: g };
+  });
+
   // city labels
   sites.forEach(s => {
     if (s.id === 'wild') {
       s.label = el('text', { class: 'wild-label', x: s.c[0], y: s.c[1] }, gLabels);
-      s.label.textContent = 'Cleveland National Forest';
+      s.label.textContent = 'Unincorporated';
       return;
     }
     s.label = el('text', { class: 'city-label', x: s.c[0], y: s.c[1] }, gLabels);
@@ -136,6 +173,7 @@
       <circle cx="0" cy="-8" r="1.6" fill="#f5b700"/></g>`,
   };
   Object.assign(ICONS, {
+    book: `<g class="ic"><path d="M-12 -7Q-6 -10 0 -6Q6 -10 12 -7V9Q6 6 0 10Q-6 6 -12 9Z" fill="#fff7e6" stroke="#8b5e34" stroke-width="1.7" stroke-linejoin="round"/><path d="M0 -6V10" stroke="#8b5e34" stroke-width="1.6"/><path d="M-8 -3Q-5 -4 -3 -2.5M-8 1Q-5 0 -3 1.5M3 -2.5Q5 -4 8 -3M3 1.5Q5 0 8 1" fill="none" stroke="#c9a672" stroke-width="1.2" stroke-linecap="round"/></g>`,
     bag: `<g class="ic"><path d="M-8 -3h16l-1.5 13h-13z" fill="#a855f7" stroke="#5b21b6" stroke-width="1.6" stroke-linejoin="round"/><path d="M-4 -3v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#5b21b6" stroke-width="1.6"/></g>`,
     fork: `<g class="ic" fill="none" stroke="#c2410c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-7 -10v7a3 3 0 0 0 6 0v-7M-4 -10v20"/><path d="M6 10V-10c-4 2-4 9 0 11"/></g>`,
     palm: `<g class="ic"><g class="sway"><path d="M0 12C1 4 1 -2 0 -7" fill="none" stroke="#8a5a2b" stroke-width="2.4" stroke-linecap="round"/><path d="M0 -7Q-8 -12 -12 -5M0 -7Q-4 -15 -10 -12M0 -7Q4 -15 10 -12M0 -7Q8 -12 12 -5" fill="none" stroke="#2e9d6a" stroke-width="2.6" stroke-linecap="round"/></g></g>`,
@@ -202,7 +240,7 @@
 
   /* ---------- state + view ---------- */
   let view = { level: 0, region: null, city: null };
-  let selectedPlace = null;
+  let selectedPlace = null, selectedPark = null, lastTarget = null;
   const app = $('#app');
 
   function targetVB(v) {
@@ -218,6 +256,7 @@
 
   function visiblePlaces(v) {
     return places.filter(p => {
+      if ((p.cat === 'library' && !layers.lib) || (p.cat === 'mall' && !layers.mall)) return false;
       if (v.level === 0) return p.tier === 1;
       if (v.level === 1) return p.region === v.region && p.tier <= 2;
       return p.city === v.city;
@@ -233,6 +272,12 @@
     const take = b => (boxes.push(b), true);
     const vis = new Set(visiblePlaces(v).map(p => p.id));
     const iconBox = {};
+    // highway shields are obstacles too
+    hwys.forEach(h => {
+      const on = layers.hwy && inView(h.pos);
+      h.node.classList.toggle('hide', !on);
+      if (on) boxes.push({ x0: h.pos[0] - h.w / 2 * s, x1: h.pos[0] + h.w / 2 * s, y0: h.pos[1] - 8 * s, y1: h.pos[1] + 8 * s });
+    });
     // place icons are obstacles; place labels are placed next
     // nudge overlapping markers apart (tier-1 icons stay put; smaller ones move)
     const vp = places.filter(p => vis.has(p.id));
@@ -263,6 +308,19 @@
       if (ok) take(b);
       p.label.classList.toggle('hide', !ok);
     });
+    // park names: major ones at county level, all of them once you zoom in
+    parks.forEach(pk => {
+      let ok = false, pos = pk.c;
+      const f = fs * 0.95, w = pk.name.length * f * 0.54;
+      if (layers.parks && inView(pk.c) && (v.level > 0 || pk.major)) {
+        for (const [tx, ty] of [[0, 0], [0, -1.3], [0, 1.3], [-.55, 0], [.55, 0]]) {
+          const x = pk.c[0] + tx * w, y = pk.c[1] + ty * f, b = { x0: x - w / 2, x1: x + w / 2, y0: y - f * .8, y1: y + f * .5 };
+          if (fits(b)) { take(b); ok = true; pos = [x, y]; break; }
+        }
+      }
+      pk.label.setAttribute('x', pos[0]); pk.label.setAttribute('y', pos[1]);
+      pk.label.classList.toggle('hide', !ok);
+    });
     const order = sites.filter(c => c.id !== 'wild').sort((a, b) => (b.id === v.city) - (a.id === v.city) || b.area - a.area);
     order.forEach(c => {
       const focus = v.level === 0 || (v.level === 1 && c.region === v.region) || v.level === 2;
@@ -290,7 +348,9 @@
 
   function go(v, { instant = false, keepPlace = false } = {}) {
     if (!keepPlace) selectedPlace = null;
+    selectedPark = null;
     view = v;
+    lastTarget = targetVB(v);
     const target = targetVB(v);
     layoutLabels(v, target);
     flyTo(target, instant ? 0 : 900);
@@ -315,6 +375,13 @@
     document.querySelectorAll('.place').forEach(n => n.classList.toggle('sel', n.dataset.id === id));
   }
 
+  function openPark(id) {
+    selectedPark = id; selectedPlace = null;
+    document.querySelectorAll('.place').forEach(n => n.classList.remove('sel'));
+    parks.forEach(p => p.node.classList.toggle('sel', p.id === id));
+    setCollapsed(false); render();
+  }
+
   function hover(id) {
     sites.forEach(s => s.node.classList.toggle('hover', s.id === id));
     document.querySelectorAll('.chip').forEach(c => c.classList.toggle('hover', c.dataset.city === id));
@@ -325,6 +392,14 @@
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const chip = c => `<button class="chip" data-city="${c.id}" data-region="${c.region}">${esc(c.name)}</button>`;
   const placeRow = p => `<button class="prow" data-place="${p.id}"><svg class="rico" viewBox="-16 -16 32 32">${ICONS[p.icon]}</svg><span><b>${esc(p.name)}</b><small>${esc(cityById[p.city].name)}</small></span></button>`;
+
+  const CAT = { landmark: 'Landmark', library: 'Library', mall: 'Shopping' };
+  const defaultBlurb = p => p.cat === 'library' ? `Public library in ${cityById[p.city].name}.` : p.cat === 'mall' ? `Shopping center in ${cityById[p.city].name}.` : '';
+  const groupPlaces = ps => [['landmark', 'Places'], ['mall', 'Shopping'], ['library', 'Libraries']].map(([k, title]) => {
+    const g = ps.filter(p => (p.cat || 'landmark') === k);
+    return g.length ? `<h3>${title}</h3><div class="plist">${g.map(placeRow).join('')}</div>` : '';
+  }).join('');
+  const parkList = ps => ps.length ? `<h3>Parks & open space</h3><div class="plist">${ps.map(p => `<button class="prow" data-park="${p.id}"><svg class="rico" viewBox="-16 -16 32 32">${ICONS.tree}</svg><span><b>${esc(p.name)}</b><small>${esc(p.kind)}</small></span></button>`).join('')}</div>` : '';
 
   function render() {
     const v = view;
@@ -337,7 +412,11 @@
     let h = '';
     const sel = selectedPlace && placeById[selectedPlace];
     if (sel) {
-      h += `<div class="card place-card"><div class="eyebrow">Tier ${sel.tier} · ${esc(cityById[sel.city].name)}</div><h2>${esc(sel.name)}</h2><p>${esc(sel.blurb)}</p></div>`;
+      h += `<div class="card place-card"><div class="eyebrow">${CAT[sel.cat || 'landmark']} · ${esc(cityById[sel.city].name)}</div><h2><svg class="rico big" viewBox="-16 -16 32 32">${ICONS[sel.icon]}</svg>${esc(sel.name)}</h2><p>${esc(sel.blurb || defaultBlurb(sel))}</p></div>`;
+    }
+    const pk = selectedPark && parkById[selectedPark];
+    if (pk) {
+      h += `<div class="card place-card park"><div class="eyebrow">${esc(pk.kind)}${pk.city ? ' · ' + esc(cityById[pk.city].name) : ''}</div><h2><svg class="rico big" viewBox="-16 -16 32 32">${ICONS.tree}</svg>${esc(pk.name)}</h2><p>${esc(pk.note || 'Public open space.')}</p></div>`;
     }
     if (v.level === 0) {
       h += `<h1>Orange County</h1><p class="lede">34 cities in four regions. Pick a region to zoom in — or a city to go straight there.</p>`;
@@ -348,14 +427,15 @@
       const r = regionById[v.region];
       h += `<h1 style="--rc:${r.color}"><span class="sw big"></span>${r.name}</h1><p class="lede">${r.blurb}</p>`;
       h += `<h3>Cities</h3><div class="chips">${r.cities.map(chip).join('')}</div>`;
-      const ps = places.filter(p => p.region === r.id && p.tier <= 2);
-      h += `<h3>Notable places</h3><div class="plist">${ps.map(placeRow).join('')}</div>`;
+      h += groupPlaces(places.filter(p => p.region === r.id && p.tier <= 2));
+      h += parkList(parks.filter(p => p.region === r.id));
     } else {
       const c = cityById[v.city], r = regionById[c.region];
       const ps = places.filter(p => p.city === c.id);
-      h += `<h1 style="--rc:${r.color}"><span class="sw big"></span>${esc(c.name)}</h1><p class="lede">${r.name}</p>`;
-      h += ps.length ? `<h3>Places</h3><div class="plist">${ps.map(placeRow).join('')}</div>`
-        : `<p class="empty">No places added for ${esc(c.name)} yet — this is where its landmarks, parks and neighborhoods would surface.</p>`;
+      h += `<h1 style="--rc:${r.color}"><span class="sw big"></span>${esc(c.name)}</h1><div class="eyebrow">${r.name}</div>`;
+      h += `<p class="brief">${esc(D.briefs[c.id] || '')}</p>`;
+      h += ps.length ? groupPlaces(ps) : `<p class="empty">No places added for ${esc(c.name)} yet.</p>`;
+      h += parkList(parks.filter(p => p.city === c.id));
       h += `<h3>Also in ${r.name}</h3><div class="chips">${r.cities.filter(x => x.id !== c.id).map(chip).join('')}</div>`;
     }
     panel.innerHTML = h;
@@ -364,6 +444,9 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.place) return openPlace(b.dataset.place);
+    if (b.dataset.park) return openPark(b.dataset.park);
+    if (b.dataset.layer) return toggleLayer(b.dataset.layer, b);
+    if (b.id === 'toggle') return setCollapsed(!app.classList.contains('collapsed'));
     if (b.classList.contains('chip')) return go({ level: 2, region: b.dataset.region, city: b.dataset.city });
     if (b.classList.contains('rhead')) return go({ level: 1, region: b.dataset.region });
     if (b.dataset.go === '0') return go({ level: 0 });
@@ -375,6 +458,13 @@
     const c = e.target.closest('.chip'); if (c) hover(c.dataset.city);
   });
   document.addEventListener('mouseout', e => { if (e.target.closest('.chip')) hover(null); });
+  function toggleLayer(k, btn) {
+    layers[k] = !layers[k];
+    btn.classList.toggle('off', !layers[k]);
+    btn.setAttribute('aria-pressed', layers[k]);
+    app.classList.toggle('no-' + k, !layers[k]);
+    layoutLabels(view, lastTarget || vb); render();
+  }
   const up = () => {
     if (view.level === 2) go({ level: 1, region: view.region });
     else if (view.level === 1) go({ level: 0 });
@@ -401,11 +491,40 @@
     return { level: 0 };
   };
   const boot = () => { vb = targetVB(fromHash()); applyVB(); go(fromHash(), { instant: true }); };
-  addEventListener('resize', () => { vb = targetVB(view); applyVB(); layoutLabels(view, vb); });
+  // the map re-fits whenever its box changes (window resize, panel drag, panel collapse)
+  new ResizeObserver(() => {
+    if (!svg.clientWidth) return;
+    cancelAnimationFrame(anim); vb = lastTarget = targetVB(view); applyVB(); layoutLabels(view, vb);
+  }).observe(svg);
+
+  /* ---------- panel: collapse + drag to resize ---------- */
+  function setCollapsed(c) {
+    app.classList.toggle('collapsed', c);
+    $('#toggle').setAttribute('aria-expanded', !c);
+    $('#toggle').title = c ? 'Show panel' : 'Hide panel';
+    localStorage.setItem('oc-collapsed', c ? '1' : '');
+  }
+  const setWidth = w => { w = Math.max(240, Math.min(Math.round(innerWidth * 0.7), w)); app.style.setProperty('--pw', w + 'px'); return w; };
+  const saved = +localStorage.getItem('oc-pw'); if (saved) setWidth(saved);
+  if (localStorage.getItem('oc-collapsed')) setCollapsed(true);
+  const handle = $('#resizer');
+  handle.addEventListener('pointerdown', e => {
+    e.preventDefault(); handle.setPointerCapture(e.pointerId); app.classList.add('dragging');
+    const move = ev => setWidth(innerWidth - ev.clientX);
+    const stop = ev => {
+      handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', stop);
+      app.classList.remove('dragging'); localStorage.setItem('oc-pw', parseInt(getComputedStyle(app).getPropertyValue('--pw')) || '');
+    };
+    handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', stop);
+  });
+  handle.addEventListener('dblclick', () => { setWidth(360); localStorage.setItem('oc-pw', 360); });
+  handle.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const cur = parseInt(getComputedStyle(app).getPropertyValue('--pw')) || 360; localStorage.setItem('oc-pw', setWidth(cur + (e.key === 'ArrowLeft' ? 24 : -24))); }
+  });
   addEventListener('hashchange', () => {
     const v = fromHash(), same = v.level === view.level && v.region === view.region && v.city === view.city;
     if (!same) go(v);
   });
   boot();
-  window.OC = { go, places, sites, cityById };
+  window.OC = { go, places, sites, cityById, parks, hwys };
 })();

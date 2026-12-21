@@ -11,8 +11,16 @@
   <div id="stage">
     <svg id="map" role="img" aria-label="Schematic map of Orange County, California" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="topbar"><nav id="crumbs" aria-label="Breadcrumb"></nav><button id="back" title="Zoom out (Esc)">↑ Zoom out</button></div>
+    <div class="layers" role="group" aria-label="Map layers">
+      <button data-layer="hwy" aria-pressed="true"><i class="lk hwy"></i>Highways</button>
+      <button data-layer="parks" aria-pressed="true"><i class="lk park"></i>Parks</button>
+      <button data-layer="lib" aria-pressed="true"><i class="lk lib"></i>Libraries</button>
+      <button data-layer="mall" aria-pressed="true"><i class="lk mall"></i>Shopping</button>
+    </div>
+    <button id="toggle" aria-expanded="true" title="Hide panel" aria-label="Toggle side panel"><span></span></button>
     <div class="note">City boundaries © OpenStreetMap contributors, simplified. Place markers are approximate.</div>
   </div>
+  <div id="resizer" role="separator" aria-orientation="vertical" aria-label="Resize panel" tabindex="0" title="Drag to resize (double-click to reset)"></div>
   <aside id="panel" aria-live="polite"></aside>
 </div>
 <script src="data.js"></script>
