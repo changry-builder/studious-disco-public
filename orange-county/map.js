@@ -1,0 +1,399 @@
+(() => {
+  const D = window.OC_DATA;
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = (s, el = document) => el.querySelector(s);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- projection (lon/lat -> svg user units) ---------- */
+  const LON0 = -118.14, LAT0 = 33.97, K = 1500, COS = Math.cos(33.7 * Math.PI / 180);
+  const proj = ([lon, lat]) => [(lon - LON0) * COS * K, (LAT0 - lat) * K];
+
+  /* ---------- schematic territories: power diagram clipped to the county ---------- */
+  const outline = [...D.coast, ...D.inland].map(proj);
+  const sites = [...D.cities, D.wild].map(c => ({ ...c, p: proj(c.ll), w: 38 * c.area }));
+
+  function clipHalf(poly, a, b) {
+    // keep points nearer (power-wise) to a than b
+    const f = p => 2 * (p[0] * (b.p[0] - a.p[0]) + p[1] * (b.p[1] - a.p[1]))
+      + (a.p[0] ** 2 + a.p[1] ** 2) - (b.p[0] ** 2 + b.p[1] ** 2) - a.w + b.w;
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const P = poly[i], Q = poly[(i + 1) % poly.length];
+      const fp = f(P), fq = f(Q);
+      if (fp <= 0) out.push(P);
+      if ((fp <= 0) !== (fq <= 0)) {
+        const t = fp / (fp - fq);
+        out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]);
+      }
+    }
+    return out;
+  }
+  const centroid = poly => {
+    let a = 0, x = 0, y = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % poly.length];
+      const c = x0 * y1 - x1 * y0; a += c; x += (x0 + x1) * c; y += (y0 + y1) * c;
+    }
+    return a ? [x / (3 * a), y / (3 * a)] : poly[0];
+  };
+  sites.forEach(s => {
+    let cell = outline;
+    for (const o of sites) if (o !== s) cell = clipHalf(cell, s, o);
+    s.cell = cell;
+    s.c = cell.length ? centroid(cell) : s.p;
+  });
+  const bboxOf = pts => {
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  };
+  sites.forEach(s => (s.bb = bboxOf(s.cell)));
+  const cityById = Object.fromEntries(sites.map(s => [s.id, s]));
+  const regionById = Object.fromEntries(D.regions.map(r => [r.id, r]));
+  D.regions.forEach(r => {
+    r.cities = D.cities.filter(c => c.region === r.id);
+    const bbs = r.cities.map(c => cityById[c.id].bb);
+    r.bb = { x0: Math.min(...bbs.map(b => b.x0)), y0: Math.min(...bbs.map(b => b.y0)), x1: Math.max(...bbs.map(b => b.x1)), y1: Math.max(...bbs.map(b => b.y1)) };
+  });
+  const countyBB = bboxOf(outline);
+  const places = D.places.map(pl => ({ ...pl, p: proj(pl.ll), region: cityById[pl.city].region }));
+  const placeById = Object.fromEntries(places.map(p => [p.id, p]));
+
+  /* ---------- build the SVG ---------- */
+  const svg = $('#map');
+  const el = (tag, attrs = {}, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const path = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+
+  const gWaves = el('g', { class: 'waves' }, svg);
+  const gLand = el('g', { class: 'land' }, svg);
+  const gRegionLabels = el('g', { class: 'region-labels' }, svg);
+  const gLabels = el('g', { class: 'labels' }, svg);
+  const gPlaces = el('g', { class: 'places' }, svg);
+
+  // animated coastline swells
+  const coastPts = D.coast.map(proj);
+  [[14, 6, 9], [30, 7.5, 13], [50, 9, 17]].forEach(([d, dur, dash], i) => {
+    const pts = coastPts.map(([x, y]) => [x - d * 0.8, y + d * 0.55]);
+    el('path', {
+      class: 'swell', d: 'M' + pts.map(p => p.join(' ')).join('L'),
+      'stroke-dasharray': `${dash} ${dash * 1.8}`, style: `animation-duration:${dur}s;animation-delay:${-i * 2}s`,
+    }, gWaves);
+  });
+
+  // territories
+  sites.forEach(s => {
+    const isWild = s.id === 'wild';
+    const g = el('g', { class: 'cell' + (isWild ? ' wild' : ''), 'data-id': s.id }, gLand);
+    const r = regionById[s.region];
+    const shade = isWild ? 0 : ((s.id.charCodeAt(0) + s.id.length) % 5) * 3 - 6;
+    const p = el('path', { d: path(s.cell), class: 'cell-shape' }, g);
+    p.style.setProperty('--fill', isWild ? '#cfe3b4' : r.color);
+    p.style.setProperty('--shade', shade + '%');
+    s.node = g;
+    if (!isWild) {
+      g.addEventListener('click', () => go({ level: 2, region: s.region, city: s.id }));
+      g.addEventListener('mouseenter', () => hover(s.id));
+      g.addEventListener('mouseleave', () => hover(null));
+    }
+  });
+
+  // region watermarks
+  D.regions.forEach(r => {
+    const cs = r.cities.map(c => cityById[c.id].c);
+    const cx = cs.reduce((a, c) => a + c[0], 0) / cs.length, cy = cs.reduce((a, c) => a + c[1], 0) / cs.length;
+    r.node = el('text', { class: 'region-label', x: cx, y: cy }, gRegionLabels);
+    r.node.textContent = r.name.toUpperCase();
+    r.lc = [cx, cy];
+  });
+
+  // city labels
+  sites.forEach(s => {
+    if (s.id === 'wild') {
+      s.label = el('text', { class: 'wild-label', x: s.c[0], y: s.c[1] }, gLabels);
+      s.label.textContent = 'Cleveland National Forest';
+      return;
+    }
+    s.label = el('text', { class: 'city-label', x: s.c[0], y: s.c[1] }, gLabels);
+    s.label.textContent = s.name;
+  });
+
+  /* ---------- animated place icons ---------- */
+  const fw = (x, y, delay, col) => `<circle class="fw" cx="${x}" cy="${y}" r="7" fill="none" stroke="${col}" stroke-width="2.4" stroke-dasharray="1.6 3.2" style="animation-delay:${delay}s"/>`;
+  const bird = (path, dur, begin) => `<g><path class="flap" d="M-3.2 0 Q-1.6 -2.6 0 0 Q1.6 -2.6 3.2 0" fill="none" stroke="#2b2b3a" stroke-width="1.4" stroke-linecap="round"/><animateMotion path="${path}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></g>`;
+  const ICONS = {
+    castle: `<g class="ic">
+      ${fw(-11, -15, 0, '#ff5da2')}${fw(12, -13, .8, '#ffd23f')}${fw(1, -22, 1.6, '#4dd2ff')}
+      <path d="M-11 9V-1l3.5-6 3.5 6v-5l4-8 4 8v5l3.5-6 3.5 6V9Z" fill="#fff" stroke="#b83280" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M-2 9V3a2 2 0 0 1 4 0v6" fill="#b83280"/></g>`,
+    coaster: `<g class="ic">
+      <path id="trk" d="M-15 9C-14 -11 -5 -11 -3 3S5 -15 15 9" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M-15 9H15" stroke="#7a5230" stroke-width="2"/>
+      <circle r="3.2" fill="#ffd23f" stroke="#7a2a12" stroke-width="1.2"><animateMotion dur="3.2s" repeatCount="indefinite" path="M-15 9C-14 -11 -5 -11 -3 3S5 -15 15 9"/></circle></g>`,
+    stadium: `<g class="ic">
+      <ellipse class="halo" cx="0" cy="-12" rx="8" ry="2.6" fill="none" stroke="#f5b700" stroke-width="2.2"/>
+      <ellipse cx="0" cy="3" rx="13" ry="8.5" fill="#fff" stroke="#c4242b" stroke-width="2"/>
+      <ellipse cx="0" cy="3" rx="7" ry="4.2" fill="#5dbb63"/>
+      <path d="M0 -.5 3 3 0 6.5 -3 3Z" fill="#f2d7a5"/></g>`,
+    balloon: `<g class="ic bob">
+      <path d="M0 8V13" stroke="#444" stroke-width="1.2"/><rect x="-3" y="11" width="6" height="4" rx="1" fill="#8a5a2b"/>
+      <path d="M0 9 -7.5 -3A9 9 0 1 1 7.5 -3Z" fill="#ff8a1f" stroke="#a84300" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M-3 -12Q-6 -3 0 9M3 -12Q6 -3 0 9" fill="none" stroke="#ffd9a8" stroke-width="1.3"/></g>`,
+    pier: `<g class="ic">
+      <circle class="ripple" cx="9" cy="3" r="4" fill="none" stroke="#2a9df4" stroke-width="1.6"/>
+      <circle class="ripple r2" cx="9" cy="3" r="4" fill="none" stroke="#2a9df4" stroke-width="1.6"/>
+      <path d="M-15 11 9 -3" stroke="#8a5a2b" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M-12 14v-5M-5 10v-5M2 6V1M8 2V-3" stroke="#5c3b1a" stroke-width="1.6"/>
+      <path class="surfer" d="M-14 -4q2 -3 4 0" fill="none" stroke="#2a9df4" stroke-width="1.6" stroke-linecap="round"/></g>`,
+    sailboat: `<g class="ic sail">
+      <path d="M-11 5H11L7 11H-7Z" fill="#fff" stroke="#1d6fa5" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M0 -13V4L-9 4Z" fill="#fff" stroke="#1d6fa5" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M2 -9V4l7 0Z" fill="#ffb347" stroke="#1d6fa5" stroke-width="1.6" stroke-linejoin="round"/></g>`,
+    mission: `<g class="ic">
+      ${bird('M-18 -4C-8 -22 6 0 20 -18', 4.5, 0)}${bird('M-18 4C-6 -14 8 6 20 -8', 4.5, 1.7)}
+      <path d="M-13 11V0h26v11Z" fill="#fff4e0" stroke="#a65a2a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M-9 11V6a2.5 2.5 0 0 1 5 0v5M-2.5 11V6a2.5 2.5 0 0 1 5 0v5M4 11V6a2.5 2.5 0 0 1 5 0v5" fill="#a65a2a"/>
+      <path d="M-4 0v-9a4 4 0 0 1 8 0V0Z" fill="#fff4e0" stroke="#a65a2a" stroke-width="1.6"/>
+      <circle cx="0" cy="-8" r="1.6" fill="#f5b700"/></g>`,
+  };
+  const KIND_COL = { venue: '#e0457b', food: '#f08a24', shop: '#8a4fd6', nature: '#2e9d6a', school: '#2f6fd6' };
+  const pin = kind => `<g class="ic pinic"><circle class="pulse" r="5" fill="${KIND_COL[kind] || '#555'}"/><circle r="5.5" fill="${KIND_COL[kind] || '#555'}" stroke="#fff" stroke-width="2"/></g>`;
+
+  places.forEach(pl => {
+    const g = el('g', { class: 'place t' + pl.tier, 'data-id': pl.id, transform: `translate(${pl.p[0].toFixed(1)} ${pl.p[1].toFixed(1)})` }, gPlaces);
+    const inner = el('g', { class: 'pi' }, g);
+    inner.innerHTML = (pl.tier === 1 ? `<circle r="19" class="disc"/>` : '') + (ICONS[pl.icon] || pin(pl.kind));
+    const t = el('text', { class: 'place-label', y: pl.tier === 1 ? 27 : 17 }, inner);
+    t.textContent = pl.name;
+    pl.node = g; pl.label = t;
+    g.addEventListener('click', e => { e.stopPropagation(); openPlace(pl.id); });
+    const title = el('title', {}, g); title.textContent = pl.name;
+  });
+
+  /* ---------- camera ---------- */
+  let vb = { x: 0, y: 0, w: 1000, h: 1000 };
+  let anim = 0;
+  const applyVB = () => {
+    svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    svg.style.setProperty('--s', (vb.w / svg.clientWidth).toFixed(4));
+  };
+  const fit = (bb, pad = 0.1, shiftX = 0) => {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    const bw = (bb.x1 - bb.x0) * (1 + pad * 2), bh = (bb.y1 - bb.y0) * (1 + pad * 2);
+    const sc = Math.max(bw / W, bh / H);
+    const w = W * sc, h = H * sc;
+    return { x: (bb.x0 + bb.x1) / 2 - w / 2, y: (bb.y0 + bb.y1) / 2 - h / 2, w, h };
+  };
+  const ease = t => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+  function flyTo(target, ms = 900) {
+    cancelAnimationFrame(anim);
+    if (reduceMotion || ms === 0) { vb = target; applyVB(); return; }
+    const from = { ...vb }, t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / ms), k = ease(t);
+      // interpolate zoom (log-space) so the motion feels even
+      const w = Math.exp(Math.log(from.w) + (Math.log(target.w) - Math.log(from.w)) * k);
+      const h = w * (target.h / target.w);
+      const cx = from.x + from.w / 2 + (target.x + target.w / 2 - from.x - from.w / 2) * k;
+      const cy = from.y + from.h / 2 + (target.y + target.h / 2 - from.y - from.h / 2) * k;
+      vb = { x: cx - w / 2, y: cy - h / 2, w, h }; applyVB();
+      if (t < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+
+  /* ---------- state + view ---------- */
+  let view = { level: 0, region: null, city: null };
+  let selectedPlace = null;
+  const app = $('#app');
+
+  function targetVB(v) {
+    if (v.level === 0) return fit(countyBB, 0.04);
+    if (v.level === 1) return fit(regionById[v.region].bb, 0.12);
+    const bb = cityById[v.city].bb;
+    const ps = places.filter(p => p.city === v.city).map(p => p.p);
+    if (!ps.length) return fit(bb, 0.2);
+    // frame the city's places (with a minimum span) so detail is readable
+    const pb = bboxOf(ps), m = 45;
+    return fit({ x0: pb.x0 - m, y0: pb.y0 - m, x1: pb.x1 + m, y1: pb.y1 + m }, 0.25);
+  }
+
+  function visiblePlaces(v) {
+    return places.filter(p => {
+      if (v.level === 0) return p.tier === 1;
+      if (v.level === 1) return p.region === v.region && p.tier <= 2;
+      return p.city === v.city;
+    });
+  }
+
+  // label culling so names never overlap
+  function layoutLabels(v, target) {
+    const s = target.w / svg.clientWidth, fs = 11 * s;
+    const inView = ([x, y]) => x > target.x && x < target.x + target.w && y > target.y && y < target.y + target.h;
+    const boxes = [];
+    const fits = b => !boxes.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+    const take = b => (boxes.push(b), true);
+    const vis = new Set(visiblePlaces(v).map(p => p.id));
+    const iconBox = {};
+    // place icons are obstacles; place labels are placed next
+    places.forEach(p => {
+      const on = vis.has(p.id);
+      p.node.classList.toggle('on', on);
+      if (on) { const r = (p.tier === 1 ? 19 : 8) * s; iconBox[p.id] = { x0: p.p[0] - r, x1: p.p[0] + r, y0: p.p[1] - r, y1: p.p[1] + r }; boxes.push(iconBox[p.id]); }
+    });
+    places.filter(p => vis.has(p.id)).sort((a, b) => a.tier - b.tier).forEach(p => {
+      const w = p.name.length * fs * 0.56, y0 = p.p[1] + (p.tier === 1 ? 27 : 17) * s - fs;
+      const b = { x0: p.p[0] - w / 2, x1: p.p[0] + w / 2, y0, y1: y0 + fs * 1.3 };
+      const ok = !boxes.some(o => o !== iconBox[p.id] && b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+      if (ok) take(b);
+      p.label.classList.toggle('hide', !ok);
+    });
+    const order = sites.filter(c => c.id !== 'wild').sort((a, b) => (b.id === v.city) - (a.id === v.city) || b.area - a.area);
+    order.forEach(c => {
+      const focus = v.level === 0 || (v.level === 1 && c.region === v.region) || v.level === 2;
+      const big = c.id === v.city;
+      const f = big ? fs * 1.45 : fs;
+      const w = c.name.length * f * 0.56;
+      let ok = false, pos = c.c;
+      if (focus && inView(c.c)) {
+        // try the centroid first, then nudge around so labels dodge icons and each other
+        const tries = [[0, 0], [0, -1.3], [0, 1.3], [-.55, 0], [.55, 0], [-.5, -1.3], [.5, -1.3], [-.5, 1.3], [.5, 1.3], [0, -2.6], [0, 2.6]];
+        for (const [tx, ty] of tries) {
+          const x = c.c[0] + tx * w, y = c.c[1] + ty * f;
+          const b = { x0: x - w / 2, x1: x + w / 2, y0: y - f * .8, y1: y + f * .5 };
+          if (fits(b)) { take(b); ok = true; pos = [x, y]; break; }
+        }
+        if (!ok && big) ok = true;
+      }
+      c.label.setAttribute('x', pos[0]); c.label.setAttribute('y', pos[1]);
+      c.label.classList.toggle('hide', !ok);
+      c.label.classList.toggle('sel', big);
+      c.label.classList.toggle('dimmed', v.level === 2 && !big);
+    });
+    cityById.wild.label.classList.toggle('hide', v.level === 2);
+  }
+
+  function go(v, { instant = false, keepPlace = false } = {}) {
+    if (!keepPlace) selectedPlace = null;
+    view = v;
+    const target = targetVB(v);
+    layoutLabels(v, target);
+    flyTo(target, instant ? 0 : 900);
+    // styling hooks
+    app.dataset.level = v.level;
+    sites.forEach(s => {
+      const n = s.node.classList;
+      n.toggle('active', v.level === 2 && s.id === v.city);
+      n.toggle('dim', (v.level === 1 && s.region !== v.region) || (v.level === 2 && s.id !== v.city));
+    });
+    D.regions.forEach(r => r.node.classList.toggle('hide', v.level !== 0));
+    render();
+    location.hash = v.level === 0 ? '' : v.level === 1 ? v.region : v.city;
+  }
+
+  function openPlace(id) {
+    const pl = placeById[id];
+    const needCity = view.level !== 2 || view.city !== pl.city;
+    selectedPlace = id;
+    if (needCity) go({ level: 2, region: pl.region, city: pl.city }, { keepPlace: true });
+    else render();
+    document.querySelectorAll('.place').forEach(n => n.classList.toggle('sel', n.dataset.id === id));
+  }
+
+  function hover(id) {
+    sites.forEach(s => s.node.classList.toggle('hover', s.id === id));
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('hover', c.dataset.city === id));
+  }
+
+  /* ---------- side panel ---------- */
+  const panel = $('#panel'), crumbs = $('#crumbs');
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const chip = c => `<button class="chip" data-city="${c.id}" data-region="${c.region}">${esc(c.name)}</button>`;
+  const placeRow = p => `<button class="prow" data-place="${p.id}"><span class="dot k-${p.icon ? 'star' : p.kind}"></span><span><b>${esc(p.name)}</b><small>${esc(cityById[p.city].name)}</small></span></button>`;
+
+  function render() {
+    const v = view;
+    // breadcrumbs
+    const parts = [`<button data-go="0">Orange County</button>`];
+    if (v.level >= 1) parts.push(`<button data-go="1" data-region="${v.region}">${regionById[v.region].name}</button>`);
+    if (v.level >= 2) parts.push(`<span>${esc(cityById[v.city].name)}</span>`);
+    crumbs.innerHTML = parts.join('<i>›</i>');
+
+    let h = '';
+    const sel = selectedPlace && placeById[selectedPlace];
+    if (sel) {
+      h += `<div class="card place-card"><div class="eyebrow">Tier ${sel.tier} · ${esc(cityById[sel.city].name)}</div><h2>${esc(sel.name)}</h2><p>${esc(sel.blurb)}</p></div>`;
+    }
+    if (v.level === 0) {
+      h += `<h1>Orange County</h1><p class="lede">34 cities in four regions. Pick a region to zoom in — or a city to go straight there.</p>`;
+      h += D.regions.map(r => `<section class="region" style="--rc:${r.color}">
+        <button class="rhead" data-region="${r.id}"><span class="sw"></span><b>${r.name}</b><em>${r.cities.length} cities</em></button>
+        <div class="chips">${r.cities.map(chip).join('')}</div></section>`).join('');
+    } else if (v.level === 1) {
+      const r = regionById[v.region];
+      h += `<h1 style="--rc:${r.color}"><span class="sw big"></span>${r.name}</h1><p class="lede">${r.blurb}</p>`;
+      h += `<h3>Cities</h3><div class="chips">${r.cities.map(chip).join('')}</div>`;
+      const ps = places.filter(p => p.region === r.id && p.tier <= 2);
+      h += `<h3>Notable places</h3><div class="plist">${ps.map(placeRow).join('')}</div>`;
+    } else {
+      const c = cityById[v.city], r = regionById[c.region];
+      const ps = places.filter(p => p.city === c.id);
+      h += `<h1 style="--rc:${r.color}"><span class="sw big"></span>${esc(c.name)}</h1><p class="lede">${r.name}</p>`;
+      h += ps.length ? `<h3>Places</h3><div class="plist">${ps.map(placeRow).join('')}</div>`
+        : `<p class="empty">No places added for ${esc(c.name)} yet — this is where its landmarks, parks and neighborhoods would surface.</p>`;
+      h += `<h3>Also in ${r.name}</h3><div class="chips">${r.cities.filter(x => x.id !== c.id).map(chip).join('')}</div>`;
+    }
+    panel.innerHTML = h;
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.place) return openPlace(b.dataset.place);
+    if (b.classList.contains('chip')) return go({ level: 2, region: b.dataset.region, city: b.dataset.city });
+    if (b.classList.contains('rhead')) return go({ level: 1, region: b.dataset.region });
+    if (b.dataset.go === '0') return go({ level: 0 });
+    if (b.dataset.go === '1') return go({ level: 1, region: b.dataset.region });
+    if (b.id === 'back') return up();
+    if (b.id === 'reset') return go({ level: 0 });
+  });
+  document.addEventListener('mouseover', e => {
+    const c = e.target.closest('.chip'); if (c) hover(c.dataset.city);
+  });
+  document.addEventListener('mouseout', e => { if (e.target.closest('.chip')) hover(null); });
+  const up = () => {
+    if (view.level === 2) go({ level: 1, region: view.region });
+    else if (view.level === 1) go({ level: 0 });
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') up(); });
+  // click a region's empty area / region label zooms the region; click ocean goes back up
+  svg.addEventListener('click', e => { if (e.target === svg) up(); });
+  gLand.addEventListener('click', e => {
+    // at county level, clicking a city zooms to its *region* first
+    const g = e.target.closest('.cell'); if (!g) return;
+    const s = cityById[g.dataset.id]; if (!s || s.id === 'wild') return;
+    e.stopImmediatePropagation();
+    if (view.level === 0) go({ level: 1, region: s.region });
+    else if (view.level === 1 && view.region === s.region) go({ level: 2, region: s.region, city: s.id });
+    else if (view.level === 1) go({ level: 1, region: s.region });
+    else go({ level: 2, region: s.region, city: s.id });
+  }, true);
+
+  /* ---------- boot ---------- */
+  const fromHash = () => {
+    const h = location.hash.slice(1);
+    if (regionById[h]) return { level: 1, region: h };
+    if (cityById[h] && h !== 'wild') return { level: 2, region: cityById[h].region, city: h };
+    return { level: 0 };
+  };
+  const boot = () => { vb = targetVB(fromHash()); applyVB(); go(fromHash(), { instant: true }); };
+  addEventListener('resize', () => { vb = targetVB(view); applyVB(); layoutLabels(view, vb); });
+  addEventListener('hashchange', () => {
+    const v = fromHash(), same = v.level === view.level && v.region === view.region && v.city === view.city;
+    if (!same) go(v);
+  });
+  boot();
+  window.OC = { go, places, sites, cityById };
+})();

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Orange County, animated</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app" data-level="0">
+  <div id="stage">
+    <svg id="map" role="img" aria-label="Schematic map of Orange County, California" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="topbar"><nav id="crumbs" aria-label="Breadcrumb"></nav><button id="back" title="Zoom out (Esc)">↑ Zoom out</button></div>
+    <div class="note">Schematic map — city areas are approximate, not surveyed boundaries.</div>
+  </div>
+  <aside id="panel" aria-live="polite"></aside>
+</div>
+<script src="data.js"></script>
+<script src="map.js"></script>
+</body>
+</html>
