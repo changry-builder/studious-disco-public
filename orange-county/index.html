@@ -17,6 +17,17 @@
       <button data-layer="lib" aria-pressed="true"><i class="lk lib"></i>Libraries</button>
       <button data-layer="mall" aria-pressed="true"><i class="lk mall"></i>Shopping</button>
     </div>
+    <div class="navctl">
+      <button id="zin" aria-label="Zoom in" title="Zoom in (+, pinch, or ctrl-scroll)">+</button>
+      <button id="zout" aria-label="Zoom out" title="Zoom out (−)">−</button>
+      <div id="compass" tabindex="0" role="button" aria-label="Compass: drag to rotate, click to face north" title="Drag to rotate · click to face north · shift-drag the map or press [ ] to rotate">
+        <svg viewBox="-32 -32 64 64" aria-hidden="true">
+          <circle r="29" class="c-ring"/>
+          <g class="c-ticks"><path d="M0 -29v5M29 0h-5M0 29v-5M-29 0h5"/></g>
+          <g id="needle"><path d="M0 -24 6 0H-6Z" class="c-n"/><path d="M0 24 6 0H-6Z" class="c-s"/><circle r="2.2" class="c-hub"/><text y="-12.5" class="c-t">N</text></g>
+        </svg>
+      </div>
+    </div>
     <button id="toggle" aria-expanded="true" title="Hide panel" aria-label="Toggle side panel"><span></span></button>
     <div class="note">City boundaries © OpenStreetMap contributors, simplified. Place markers are approximate.</div>
   </div>

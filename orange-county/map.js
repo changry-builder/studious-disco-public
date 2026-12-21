@@ -219,24 +219,44 @@
   });
 
   /* ---------- camera ---------- */
-  let vb = { x: 0, y: 0, w: 1000, h: 1000 };
-  let anim = 0;
+  let vb = { x: 0, y: 0, w: 1000, h: 1000, rot: 0 };
+  let anim = 0, customCam = false;
+  const D2R = Math.PI / 180;
+  // world group is rotated about the centre of the viewBox; labels and icons counter-rotate to stay upright
+  const gWorld = el('g', { class: 'world' }, svg);
+  [gWaves, gLand, gParks, gVillages, gHwy, gRegionLabels, gLabels, gPlaces].forEach(g => gWorld.appendChild(g));
+  const gShieldsLayer = $('.shields', svg); if (gShieldsLayer) gWorld.appendChild(gShieldsLayer);
+  const upright = [];
+  const collectUpright = () => { upright.length = 0; gWorld.querySelectorAll('.labels text, .region-labels text').forEach(t => upright.push(t)); };
+  const compassNeedle = $('#needle');
+  function applyRot() {
+    const r = vb.rot || 0;
+    svg.style.setProperty('--unrot', (-r).toFixed(2) + 'deg');
+    for (const t of upright) t.setAttribute('transform', r ? `rotate(${(-r).toFixed(2)} ${t.getAttribute('x')} ${t.getAttribute('y')})` : '');
+    if (compassNeedle) compassNeedle.style.transform = `rotate(${r.toFixed(2)}deg)`;
+    app.classList.toggle('rotated', Math.abs(r) > 0.5);
+  }
   const applyVB = () => {
     svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     svg.style.setProperty('--s', (vb.w / svg.clientWidth).toFixed(4));
+    gWorld.setAttribute('transform', vb.rot ? `rotate(${vb.rot.toFixed(2)} ${vb.x + vb.w / 2} ${vb.y + vb.h / 2})` : '');
+    applyRot();
   };
-  const fit = (bb, pad = 0.1, shiftX = 0) => {
-    const W = svg.clientWidth, H = svg.clientHeight;
-    const bw = (bb.x1 - bb.x0) * (1 + pad * 2), bh = (bb.y1 - bb.y0) * (1 + pad * 2);
-    const sc = Math.max(bw / W, bh / H);
-    const w = W * sc, h = H * sc;
-    return { x: (bb.x0 + bb.x1) / 2 - w / 2, y: (bb.y0 + bb.y1) / 2 - h / 2, w, h };
+  // fit a world-space bbox into the viewport, honoring the current heading
+  const fit = (bb, pad = 0.1) => {
+    const W = svg.clientWidth, H = svg.clientHeight, rot = vb.rot || 0;
+    const cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2;
+    const hw = (bb.x1 - bb.x0) / 2, hh = (bb.y1 - bb.y0) / 2, c = Math.abs(Math.cos(rot * D2R)), s = Math.abs(Math.sin(rot * D2R));
+    const bw = 2 * (hw * c + hh * s) * (1 + pad * 2), bh = 2 * (hw * s + hh * c) * (1 + pad * 2);
+    const sc = Math.max(bw / W, bh / H), w = W * sc, h = H * sc;
+    return { x: cx - w / 2, y: cy - h / 2, w, h, rot };
   };
   const ease = t => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
   function flyTo(target, ms = 900) {
     cancelAnimationFrame(anim);
-    if (reduceMotion || ms === 0) { vb = target; applyVB(); return; }
-    const from = { ...vb }, t0 = performance.now();
+    if (reduceMotion || ms === 0) { vb = { rot: 0, ...target }; applyVB(); return; }
+    const from = { rot: 0, ...vb }, t0 = performance.now();
+    let dr = (target.rot || 0) - from.rot; dr = ((dr + 540) % 360) - 180;       // shortest way round
     const step = now => {
       const t = Math.min(1, (now - t0) / ms), k = ease(t);
       // interpolate zoom (log-space) so the motion feels even
@@ -244,7 +264,7 @@
       const h = w * (target.h / target.w);
       const cx = from.x + from.w / 2 + (target.x + target.w / 2 - from.x - from.w / 2) * k;
       const cy = from.y + from.h / 2 + (target.y + target.h / 2 - from.y - from.h / 2) * k;
-      vb = { x: cx - w / 2, y: cy - h / 2, w, h }; applyVB();
+      vb = { x: cx - w / 2, y: cy - h / 2, w, h, rot: t < 1 ? from.rot + dr * k : (target.rot || 0) }; applyVB();
       if (t < 1) anim = requestAnimationFrame(step);
     };
     anim = requestAnimationFrame(step);
@@ -279,7 +299,10 @@
   // label culling so names never overlap
   function layoutLabels(v, target) {
     const s = target.w / svg.clientWidth, fs = 11 * s;
-    const inView = ([x, y]) => x > target.x && x < target.x + target.w && y > target.y && y < target.y + target.h;
+    const rr = (target.rot || 0) * D2R, cs = Math.cos(rr), sn = Math.sin(rr), ccx = target.x + target.w / 2, ccy = target.y + target.h / 2;
+    const fwd = p => { const dx = p[0] - ccx, dy = p[1] - ccy; return [ccx + dx * cs - dy * sn, ccy + dx * sn + dy * cs]; };
+    const inv = q => { const dx = q[0] - ccx, dy = q[1] - ccy; return [ccx + dx * cs + dy * sn, ccy - dx * sn + dy * cs]; };
+    const inView = pt => { const [x, y] = fwd(pt); return x > target.x && x < target.x + target.w && y > target.y && y < target.y + target.h; };
     const boxes = [];
     const fits = b => !boxes.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
     const take = b => (boxes.push(b), true);
@@ -289,12 +312,12 @@
     hwys.forEach(h => {
       const on = layers.hwy && inView(h.pos);
       h.node.classList.toggle('hide', !on);
-      if (on) boxes.push({ x0: h.pos[0] - h.w / 2 * s, x1: h.pos[0] + h.w / 2 * s, y0: h.pos[1] - 8 * s, y1: h.pos[1] + 8 * s });
+      if (on) { const q = fwd(h.pos); boxes.push({ x0: q[0] - h.w / 2 * s, x1: q[0] + h.w / 2 * s, y0: q[1] - 8 * s, y1: q[1] + 8 * s }); }
     });
     // place icons are obstacles; place labels are placed next
     // nudge overlapping markers apart (tier-1 icons stay put; smaller ones move)
     const vp = places.filter(p => vis.has(p.id));
-    vp.forEach(p => (p.dp = [p.p[0], p.p[1]]));
+    vp.forEach(p => (p.dp = fwd(p.p)));
     for (let it = 0; it < 12; it++) vp.forEach(a => vp.forEach(b => {
       if (a === b) return;
       const min = ((a.tier === 1 ? 19 : 14) + (b.tier === 1 ? 19 : 14) + 2) * s;
@@ -306,7 +329,7 @@
       b.dp[0] += dx * push * wb / t; b.dp[1] += dy * push * wb / t;
     }));
     places.forEach(p => {
-      const q = vis.has(p.id) ? p.dp : p.p;
+      const q = vis.has(p.id) ? inv(p.dp) : p.p;
       p.node.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
     });
     places.forEach(p => {
@@ -329,8 +352,8 @@
       const f = fs * 0.95, w = vl.name.length * f * 0.54;
       if (showV && inView(vl.c)) {
         for (const [tx, ty] of [[0, 0], [0, -1.3], [0, 1.3], [-.55, 0], [.55, 0]]) {
-          const x = vl.c[0] + tx * w, y = vl.c[1] + ty * f, b = { x0: x - w / 2, x1: x + w / 2, y0: y - f * .8, y1: y + f * .5 };
-          if (fits(b)) { take(b); ok = true; pos = [x, y]; break; }
+          const q0 = fwd(vl.c), x = q0[0] + tx * w, y = q0[1] + ty * f, b = { x0: x - w / 2, x1: x + w / 2, y0: y - f * .8, y1: y + f * .5 };
+          if (fits(b)) { take(b); ok = true; pos = inv([x, y]); break; }
         }
       }
       vl.label.setAttribute('x', pos[0]); vl.label.setAttribute('y', pos[1]);
@@ -342,8 +365,8 @@
       const f = fs * 0.95, w = pk.name.length * f * 0.54;
       if (layers.parks && inView(pk.c) && (v.level > 0 || pk.major)) {
         for (const [tx, ty] of [[0, 0], [0, -1.3], [0, 1.3], [-.55, 0], [.55, 0]]) {
-          const x = pk.c[0] + tx * w, y = pk.c[1] + ty * f, b = { x0: x - w / 2, x1: x + w / 2, y0: y - f * .8, y1: y + f * .5 };
-          if (fits(b)) { take(b); ok = true; pos = [x, y]; break; }
+          const q0 = fwd(pk.c), x = q0[0] + tx * w, y = q0[1] + ty * f, b = { x0: x - w / 2, x1: x + w / 2, y0: y - f * .8, y1: y + f * .5 };
+          if (fits(b)) { take(b); ok = true; pos = inv([x, y]); break; }
         }
       }
       pk.label.setAttribute('x', pos[0]); pk.label.setAttribute('y', pos[1]);
@@ -360,9 +383,9 @@
         // try the centroid first, then nudge around so labels dodge icons and each other
         const tries = [[0, 0], [0, -1.3], [0, 1.3], [-.55, 0], [.55, 0], [-.5, -1.3], [.5, -1.3], [-.5, 1.3], [.5, 1.3], [0, -2.6], [0, 2.6]];
         for (const [tx, ty] of tries) {
-          const x = c.c[0] + tx * w, y = c.c[1] + ty * f;
+          const q0 = fwd(c.c), x = q0[0] + tx * w, y = q0[1] + ty * f;
           const b = { x0: x - w / 2, x1: x + w / 2, y0: y - f * .8, y1: y + f * .5 };
-          if (fits(b)) { take(b); ok = true; pos = [x, y]; break; }
+          if (fits(b)) { take(b); ok = true; pos = inv([x, y]); break; }
         }
         if (!ok && big) ok = true;
       }
@@ -372,13 +395,14 @@
       c.label.classList.toggle('dimmed', v.level === 2 && !big);
     });
     cityById.wild.label.classList.toggle('hide', v.level === 2);
+    applyRot();
   }
 
   function go(v, { instant = false, keepPlace = false } = {}) {
     if (!keepPlace) selectedPlace = null;
     selectedPark = null; selectedVillage = null;
     view = v;
-    lastTarget = targetVB(v);
+    customCam = false; lastTarget = targetVB(v);
     const target = targetVB(v);
     layoutLabels(v, target);
     flyTo(target, instant ? 0 : 900);
@@ -533,7 +557,13 @@
   // the map re-fits whenever its box changes (window resize, panel drag, panel collapse)
   new ResizeObserver(() => {
     if (!svg.clientWidth) return;
-    cancelAnimationFrame(anim); vb = lastTarget = targetVB(view); applyVB(); layoutLabels(view, vb);
+    cancelAnimationFrame(anim);
+    if (customCam) {                       // keep the user's centre, heading and scale
+      const s = vb.w / (vb.wPx || svg.clientWidth), cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
+      const w = s * svg.clientWidth, h = s * svg.clientHeight;
+      vb = { ...vb, x: cx - w / 2, y: cy - h / 2, w, h };
+    } else vb = lastTarget = { ...targetVB(view) };
+    vb.wPx = svg.clientWidth; applyVB(); layoutLabels(view, vb);
   }).observe(svg);
 
   /* ---------- panel: collapse + drag to resize ---------- */
@@ -564,6 +594,108 @@
     const v = fromHash(), same = v.level === view.level && v.region === view.region && v.city === view.city;
     if (!same) go(v);
   });
+  collectUpright();
   boot();
+
+  /* ---------- camera interaction: pinch/scroll zoom, drag pan, rotate, compass ---------- */
+  const MIN_W = 110, MAX_W = 4200;
+  let relayoutQueued = false;
+  const relayout = () => { if (relayoutQueued) return; relayoutQueued = true; requestAnimationFrame(() => { relayoutQueued = false; lastTarget = { ...vb }; layoutLabels(view, vb); }); };
+  const rinv = (dx, dy) => { const r = (vb.rot || 0) * D2R; return [dx * Math.cos(r) + dy * Math.sin(r), -dx * Math.sin(r) + dy * Math.cos(r)]; };
+  const userCam = () => { cancelAnimationFrame(anim); customCam = true; vb.wPx = svg.clientWidth; };
+  function zoomAt(k, px, py) {                       // k > 1 zooms out; (px,py) is a screen point that stays put
+    userCam();
+    const W = svg.clientWidth, H = svg.clientHeight, w = Math.max(MIN_W, Math.min(MAX_W, vb.w * k)), kk = w / vb.w;
+    const s = vb.w / W, ux = (px - W / 2) * s, uy = (py - H / 2) * s;
+    const [ox, oy] = rinv(ux * (1 - kk), uy * (1 - kk));
+    const cx = vb.x + vb.w / 2 + ox, cy = vb.y + vb.h / 2 + oy, h = w * (vb.h / vb.w);
+    vb = { ...vb, x: cx - w / 2, y: cy - h / 2, w, h }; applyVB(); relayout();
+  }
+  function panBy(dxPx, dyPx) {
+    userCam(); const s = vb.w / svg.clientWidth, [ox, oy] = rinv(-dxPx * s, -dyPx * s);
+    vb = { ...vb, x: vb.x + ox, y: vb.y + oy }; applyVB(); relayout();
+  }
+  function rotateBy(deg) { userCam(); vb = { ...vb, rot: (((vb.rot || 0) + deg) % 360 + 360) % 360 }; applyVB(); relayout(); }
+  function setHeading(deg) { userCam(); vb = { ...vb, rot: deg }; applyVB(); relayout(); }
+  const norm180 = d => ((d + 540) % 360) - 180;
+  function resetNorth() { userCam(); const t = { ...vb, rot: 0 }; vb = { ...vb, rot: norm180(vb.rot || 0) }; flyTo(t, 500); setTimeout(relayout, 520); }
+
+  // Trackpad pinch arrives as ctrl+wheel; a classic mouse wheel is zoom too; two-finger scroll pans.
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (e.ctrlKey) zoomAt(Math.exp(e.deltaY * 0.012), px, py);
+    else if (e.deltaMode === 1 || (e.deltaX === 0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 40)) zoomAt(Math.exp(Math.sign(e.deltaY) * 0.18), px, py);
+    else panBy(-e.deltaX, -e.deltaY);
+  }, { passive: false });
+  // Safari trackpad pinch / twist
+  let gs = null;
+  svg.addEventListener('gesturestart', e => { e.preventDefault(); gs = { scale: 1, rot: 0 }; });
+  svg.addEventListener('gesturechange', e => {
+    e.preventDefault(); if (!gs) return;
+    const r = svg.getBoundingClientRect(), px = (e.clientX ?? r.width / 2 + r.left) - r.left, py = (e.clientY ?? r.height / 2 + r.top) - r.top;
+    zoomAt(gs.scale / e.scale, px, py); rotateBy(e.rotation - gs.rot); gs.scale = e.scale; gs.rot = e.rotation;
+  });
+  svg.addEventListener('gestureend', () => (gs = null));
+
+  // pointers: drag to pan, shift-drag to rotate, two fingers to pinch + twist
+  const ptrs = new Map(); let drag = null, suppressClick = false;
+  svg.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, rotate: e.shiftKey || e.altKey };
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId), cur = { x: e.clientX, y: e.clientY };
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], other = [...ptrs.entries()].find(([id]) => id !== e.pointerId)[1];
+      const d0 = Math.hypot(a.x - b.x, a.y - b.y), a0 = Math.atan2(b.y - a.y, b.x - a.x);
+      ptrs.set(e.pointerId, cur);
+      const [c, d] = [...ptrs.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y), a1 = Math.atan2(d.y - c.y, d.x - c.x);
+      const r = svg.getBoundingClientRect();
+      if (d0 > 8 && d1 > 8) { zoomAt(d0 / d1, (c.x + d.x) / 2 - r.left, (c.y + d.y) / 2 - r.top); rotateBy(norm180((a1 - a0) / D2R)); }
+      suppressClick = true; return;
+    }
+    ptrs.set(e.pointerId, cur);
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    if (!drag.moved) { drag.moved = true; svg.setPointerCapture(e.pointerId); svg.classList.add('panning'); }
+    if (drag.rotate) rotateBy((e.clientX - drag.lx) * 0.4); else panBy(e.clientX - drag.lx, e.clientY - drag.ly);
+    drag.lx = e.clientX; drag.ly = e.clientY;
+  });
+  const endPtr = e => {
+    ptrs.delete(e.pointerId);
+    if (drag && drag.id === e.pointerId) { if (drag.moved) { suppressClick = true; setTimeout(() => (suppressClick = false), 0); } drag = null; }
+    if (!ptrs.size) { svg.classList.remove('panning'); setTimeout(() => (suppressClick = false), 0); }
+  };
+  svg.addEventListener('pointerup', endPtr); svg.addEventListener('pointercancel', endPtr);
+  svg.addEventListener('click', e => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  // compass: drag round it to spin the map, click (or press N / Home) to face north
+  const compass = $('#compass');
+  if (compass) {
+    let cd = null;
+    const ang = e => { const r = compass.getBoundingClientRect(); return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) / D2R; };
+    compass.addEventListener('pointerdown', e => { e.preventDefault(); compass.setPointerCapture(e.pointerId); cd = { a0: ang(e), r0: vb.rot || 0, moved: false }; });
+    compass.addEventListener('pointermove', e => {
+      if (!cd) return; const da = norm180(ang(e) - cd.a0);
+      if (!cd.moved && Math.abs(da) < 4) return; cd.moved = true; setHeading(((cd.r0 + da) % 360 + 360) % 360);
+    });
+    compass.addEventListener('pointerup', () => { if (cd && !cd.moved) resetNorth(); cd = null; });
+    compass.addEventListener('dblclick', resetNorth);
+    compass.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') rotateBy(-15); else if (e.key === 'ArrowRight') rotateBy(15);
+      else if (e.key === 'Home' || e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'n') { e.preventDefault(); resetNorth(); }
+    });
+  }
+  $('#zin').addEventListener('click', () => zoomAt(1 / 1.5, svg.clientWidth / 2, svg.clientHeight / 2));
+  $('#zout').addEventListener('click', () => zoomAt(1.5, svg.clientWidth / 2, svg.clientHeight / 2));
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === '[') rotateBy(-15); else if (e.key === ']') rotateBy(15);
+    else if (e.key === '+' || e.key === '=') zoomAt(1 / 1.3, svg.clientWidth / 2, svg.clientHeight / 2);
+    else if (e.key === '-') zoomAt(1.3, svg.clientWidth / 2, svg.clientHeight / 2);
+  });
   window.OC = { go, places, sites, cityById, parks, hwys };
 })();
