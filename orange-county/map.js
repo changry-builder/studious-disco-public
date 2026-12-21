@@ -32,6 +32,8 @@
   const countyBB = bboxOf(outline);
   const places = D.places.map(pl => ({ ...pl, p: proj(pl.ll), region: cityById[pl.city].region }));
   const placeById = Object.fromEntries(places.map(p => [p.id, p]));
+  places.forEach(p => { p.kids = places.filter(k => k.parent === p.id); });
+  const RAD = p => (p.tier === 1 ? 19 : p.tier === 4 ? 11 : 14);
   const pip = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if (((poly[i][1] > pt[1]) !== (poly[j][1] > pt[1])) && (pt[0] < (poly[j][0] - poly[i][0]) * (pt[1] - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0])) c = !c; return c; };
   const parks = SH.parks.map(pk => {
     const rings = pk.rings.map(r => r.map(proj)), c = proj(pk.label);
@@ -41,7 +43,7 @@
   const parkById = Object.fromEntries(parks.map(p => [p.id, p]));
   const villages = Object.entries(SH.hoods || {}).flatMap(([cid, hs]) => hs.map(v => ({ ...v, city: cid, rings: v.rings.map(r => r.map(proj)), c: proj(v.label) })));
   const villageById = Object.fromEntries(villages.map(v => [v.id, v]));
-  const layers = { hwy: true, parks: true, lib: true, mall: true, beach: true, food: true, event: true };
+  const layers = { spots: true, hwy: true, parks: true, lib: true, mall: true, beach: true, food: true, event: true };
 
   /* ---------- build the SVG ---------- */
   const svg = $('#map');
@@ -195,14 +197,15 @@
     ferry: `<g class="ic"><g class="ferry"><path d="M-12 3H12L9 9H-9Z" fill="#fff" stroke="#1d6fa5" stroke-width="1.5" stroke-linejoin="round"/><path d="M-6 3V-4H5V3" fill="#bde3f6" stroke="#1d6fa5" stroke-width="1.5"/><path d="M-1 -4V-8h3v4" fill="#e0457b"/></g><path d="M-12 11q3-2 6 0t6 0 6 0" fill="none" stroke="#2a9df4" stroke-width="1.5"/></g>`,
     house: `<g class="ic"><path d="M-11 9V-1h22V9Z" fill="#fff4e0" stroke="#a65a2a" stroke-width="1.5" stroke-linejoin="round"/><path d="M-13 -1 0 -9 13 -1Z" fill="#c2410c" stroke="#7c2d12" stroke-width="1.4" stroke-linejoin="round"/><path d="M-3 9V3a3 3 0 0 1 6 0v6" fill="#a65a2a"/></g>`,
     sun: `<g class="ic"><g class="spin"><path d="M0 -12v4M0 8v4M-12 0h4M8 0h4M-8.5 -8.5l2.8 2.8M5.7 5.7l2.8 2.8M-8.5 8.5l2.8 -2.8M5.7 -5.7l2.8 -2.8" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></g><circle r="5.5" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/></g>`,
+    cup: `<g class="ic"><path d="M-8 -3h14v8a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5Z" fill="#fff" stroke="#6b3e1d" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 0h2.5a3 3 0 0 1 0 6H6" fill="none" stroke="#6b3e1d" stroke-width="1.6"/><path class="steam" d="M-4 -6q-2-3 0-5M0 -6q-2-3 0-5M4 -6q-2-3 0-5" fill="none" stroke="#a1a1aa" stroke-width="1.2" stroke-linecap="round"/></g>`,
     flag: `<g class="ic"><path d="M-8 12V-11" stroke="#6b4a2a" stroke-width="2" stroke-linecap="round"/><g class="wave-flag"><path d="M-7 -10Q-2 -14 3 -10T12 -10V0Q7 4 3 0T-7 0Z" fill="#e0457b" stroke="#9d174d" stroke-width="1.4" stroke-linejoin="round"/></g></g>`,
     bird: `<g class="ic"><path d="M-12 6Q-6 -8 0 -2 4 -9 10 -8L8 -5 12 -4 8 -2q-3 8-12 10-4 1-8-2z" fill="#f8fafc" stroke="#475569" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 -6l5 0" stroke="#f59e0b" stroke-width="1.6"/><circle cx="6" cy="-6" r=".9" fill="#222"/></g>`,
   });
   places.forEach(pl => {
-    const g = el('g', { class: 'place t' + pl.tier, 'data-id': pl.id, transform: `translate(${pl.p[0].toFixed(1)} ${pl.p[1].toFixed(1)})` }, gPlaces);
+    const g = el('g', { class: 'place t' + pl.tier + (pl.kids.length ? ' deep' : ''), 'data-id': pl.id, transform: `translate(${pl.p[0].toFixed(1)} ${pl.p[1].toFixed(1)})` }, gPlaces);
     const inner = el('g', { class: 'pi' }, g);
-    inner.innerHTML = `<circle r="${pl.tier === 1 ? 19 : 14}" class="disc"/><g transform="scale(${pl.tier === 1 ? 1 : 0.74})">${ICONS[pl.icon]}</g>`;
-    const t = el('text', { class: 'place-label', y: pl.tier === 1 ? 27 : 23 }, inner);
+    inner.innerHTML = `<circle r="${RAD(pl)}" class="disc"/><g transform="scale(${pl.tier === 1 ? 1 : pl.tier === 4 ? 0.55 : 0.74})">${ICONS[pl.icon]}</g>`;
+    const t = el('text', { class: 'place-label', y: RAD(pl) + 8 }, inner);
     t.textContent = pl.name;
     pl.node = g; pl.label = t;
     pl.lead = { line: el('path', { class: 'leader' }, gLeaders), dot: el('circle', { class: 'leader-dot', style: 'display:none' }, gLeaders) };
@@ -282,10 +285,20 @@
   }
 
   let nearSet = null;
-  const nearList = () => places.filter(p => nearFilter === 'all' || (p.cat || 'landmark') === nearFilter).map(p => ({ p, d: miles(me.ll, p.ll) })).sort((a, b) => a.d - b.d).slice(0, 12);
-  function visiblePlaces(v) {
+  const inTarget = (pt, t) => { const rr = (t.rot || 0) * D2R, cx = t.x + t.w / 2, cy = t.y + t.h / 2, dx = pt[0] - cx, dy = pt[1] - cy, x = cx + dx * Math.cos(rr) - dy * Math.sin(rr), y = cy + dx * Math.sin(rr) + dy * Math.cos(rr); return x > t.x && x < t.x + t.w && y > t.y && y < t.y + t.h; };
+  const nearList = () => places.filter(p => p.tier < 4).filter(p => nearFilter === 'all' || (p.cat || 'landmark') === nearFilter).map(p => ({ p, d: miles(me.ll, p.ll) })).sort((a, b) => a.d - b.d).slice(0, 12);
+  // a place's "deep dive" spots show while it (or one of its spots) is selected, or when you zoom right in on it
+  const focusParent = () => { const sp = selectedPlace && placeById[selectedPlace]; return sp ? (sp.parent || (sp.kids.length ? sp.id : null)) : null; };
+  function visiblePlaces(v, target) {
     if (mode === 'near' && nearSet) return nearSet;
+    const fp = focusParent(), deep = target && target.w < 330;
     return places.filter(p => {
+      if (p.tier === 4) {
+        if (!layers.spots) return false;
+        const par = placeById[p.parent];
+        if (!(p.parent === fp || (deep && v.level === 2 && par.city === v.city && target && target.x !== undefined && inTarget(par.p, target)))) return false;
+        return true;
+      }
       if ((p.cat === 'library' && !layers.lib) || (p.cat === 'mall' && !layers.mall) || (p.cat === 'beach' && !layers.beach) || (p.cat === 'food' && !layers.food) || (p.cat === 'event' && !layers.event)) return false;
       if (v.level === 0) return p.tier === 1;
       if (v.level === 1) return p.region === v.region && p.tier <= 2;
@@ -303,7 +316,7 @@
     const boxes = [];
     const fits = b => !boxes.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
     const take = b => (boxes.push(b), true);
-    const vis = new Set(visiblePlaces(v).map(p => p.id));
+    const vis = new Set(visiblePlaces(v, target).map(p => p.id));
     const iconBox = {};
     // highway shields are obstacles too
     hwys.forEach(h => {
@@ -317,7 +330,7 @@
     vp.forEach(p => (p.dp = fwd(p.p)));
     for (let it = 0; it < 12; it++) vp.forEach(a => vp.forEach(b => {
       if (a === b) return;
-      const min = ((a.tier === 1 ? 19 : 14) + (b.tier === 1 ? 19 : 14) + 2) * s;
+      const min = (RAD(a) + RAD(b) + 2) * s;
       let dx = b.dp[0] - a.dp[0], dy = b.dp[1] - a.dp[1], d = Math.hypot(dx, dy);
       if (d >= min) return;
       if (!d) { dx = 1; dy = 0; d = 1; }
@@ -337,10 +350,10 @@
     places.forEach(p => {
       const on = vis.has(p.id);
       p.node.classList.toggle('on', on);
-      if (on) { const r = (p.tier === 1 ? 19 : 14) * s; iconBox[p.id] = { x0: p.dp[0] - r, x1: p.dp[0] + r, y0: p.dp[1] - r, y1: p.dp[1] + r }; boxes.push(iconBox[p.id]); }
+      if (on) { const r = RAD(p) * s; iconBox[p.id] = { x0: p.dp[0] - r, x1: p.dp[0] + r, y0: p.dp[1] - r, y1: p.dp[1] + r }; boxes.push(iconBox[p.id]); }
     });
     places.filter(p => vis.has(p.id)).sort((a, b) => a.tier - b.tier).forEach(p => {
-      const w = p.name.length * fs * 0.56, y0 = p.dp[1] + (p.tier === 1 ? 27 : 23) * s - fs;
+      const w = p.name.length * fs * 0.56, y0 = p.dp[1] + (RAD(p) + 8) * s - fs;
       const b = { x0: p.dp[0] - w / 2, x1: p.dp[0] + w / 2, y0, y1: y0 + fs * 1.3 };
       const ok = !boxes.some(o => o !== iconBox[p.id] && b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
       if (ok) take(b);
@@ -428,6 +441,12 @@
     selectedPlace = id;
     if (needCity) go({ level: 2, region: pl.region, city: pl.city }, { keepPlace: true });
     else render();
+    const par = pl.parent ? placeById[pl.parent] : pl;
+    if (par.kids.length) {          // deep dive: frame the place and everything around it
+      const bb = bboxOf([par.p, ...par.kids.map(k => k.p)]), m = 2;
+      customCam = true; const t = fit({ x0: bb.x0 - m, y0: bb.y0 - m, x1: bb.x1 + m, y1: bb.y1 + m }, 0.5); lastTarget = t;
+      layoutLabels(view, t); flyTo(t, needCity ? 1100 : 800); setTimeout(relayout, 1150);
+    } else layoutLabels(view, lastTarget || vb);
     document.querySelectorAll('.place').forEach(n => n.classList.toggle('sel', n.dataset.id === id));
   }
 
@@ -511,11 +530,14 @@
     const sel = selectedPlace && placeById[selectedPlace];
     if (sel) {
       const inTrip = trip.includes(sel.id);
-      h += `<div class="card place-card"><div class="eyebrow">${CAT[sel.cat || 'landmark']} · ${esc(cityById[sel.city].name)}</div><h2><svg class="rico big" viewBox="-16 -16 32 32">${ICONS[sel.icon]}</svg>${esc(sel.name)}</h2>
+      const ph = (window.OC_PHOTOS || {})[sel.id];
+      const par = sel.parent && placeById[sel.parent];
+      h += `${par ? `<button class="linkback" data-place="${par.id}">← ${esc(par.name)}</button>` : ''}<div class="card place-card">${ph ? `<figure class="photo"><img src="${esc(ph.src)}" alt="${esc(sel.name)}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${esc(ph.credit)} · <a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.license)}</a></figcaption></figure>` : ''}<div class="eyebrow">${esc(sel.kind || CAT[sel.cat || 'landmark'])} · ${esc(par ? par.name : cityById[sel.city].name)}</div><h2><svg class="rico big" viewBox="-16 -16 32 32">${ICONS[sel.icon]}</svg>${esc(sel.name)}</h2>
         ${sel.when ? `<div class="when">📅 ${esc(sel.when)}</div>` : ''}<p>${esc(sel.blurb || defaultBlurb(sel))}</p>
         ${sel.vibe ? `<p class="vibe">${esc(sel.vibe)}</p>` : ''}
         ${sel.tags ? `<div class="tags">${sel.tags.map(t => `<span class="tag">${esc(TAGMAP[t] || t)}</span>`).join('')}</div>` : ''}
         ${sel.when ? `<p class="fine">${esc(D.eventNote)}</p>` : ''}
+        ${sel.kids.length ? `<h3 class="inner">Around here</h3><div class="plist">${sel.kids.map(k => `<button class="prow" data-place="${k.id}"><svg class="rico" viewBox="-16 -16 32 32">${ICONS[k.icon]}</svg><span><b>${esc(k.name)}</b><small>${esc(k.kind || '')}</small></span></button>`).join('')}</div>` : ''}
         <div class="actions"><button class="act ${inTrip ? 'on' : ''}" data-trip="${sel.id}">${inTrip ? '★ In your trip' : '☆ Save to trip'}</button><a class="act" target="_blank" rel="noopener" href="${mapsLink(sel)}">Open in Google Maps ↗</a></div></div>`;
     }
     const vl = selectedVillage && villageById[selectedVillage];
@@ -537,7 +559,7 @@
       h += parkList(parks.filter(p => p.region === r.id));
     } else {
       const c = cityById[v.city], r = regionById[c.region];
-      const ps = places.filter(p => p.city === c.id);
+      const ps = places.filter(p => p.city === c.id && p.tier < 4);
       h += `<h1 style="--rc:${r.color}"><span class="sw big"></span>${esc(c.name)}</h1><div class="eyebrow">${r.name}</div>`;
       h += `<p class="brief">${esc(D.briefs[c.id] || '')}</p>`;
       h += ps.length ? groupPlaces(ps) : `<p class="empty">No places added for ${esc(c.name)} yet.</p>`;
@@ -714,7 +736,7 @@
   if (startTrip) { mode = 'trip'; render(); }
 
   /* ---------- camera interaction: pinch/scroll zoom, drag pan, rotate, compass ---------- */
-  const MIN_W = 110, MAX_W = 4200;
+  const MIN_W = 8, MAX_W = 4200;
   let relayoutQueued = false;
   const relayout = () => { if (relayoutQueued) return; relayoutQueued = true; requestAnimationFrame(() => { relayoutQueued = false; lastTarget = { ...vb }; layoutLabels(view, vb); sizeYou(); }); };
   const rinv = (dx, dy) => { const r = (vb.rot || 0) * D2R; return [dx * Math.cos(r) + dy * Math.sin(r), -dx * Math.sin(r) + dy * Math.cos(r)]; };

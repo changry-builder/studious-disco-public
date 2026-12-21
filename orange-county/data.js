@@ -125,6 +125,16 @@ window.OC_DATA = {
     { id: 'seal-pier', name: 'Seal Beach Pier', city: 'seal-beach', ll: [-118.1052, 33.7355], tier: 2, icon: 'pier',
       blurb: 'A wooden pier at the county’s northwest corner, with a small-town beach feel.' },
 
+    // ---- deep dives: spots inside a place (positions from OpenStreetMap) ----
+    { id: 'old-town-tustin', name: 'Old Town Tustin', city: 'tustin', ll: [-117.8236, 33.7423], tier: 2, icon: 'house',
+      blurb: 'The historic heart of Tustin — a walkable grid of old storefronts, coffee shops and a small museum. Tap in to see what is on the block.' },
+    { id: 'ott-museum', parent: 'old-town-tustin', kind: 'Museum', name: 'Tustin Historical Society', city: 'tustin', ll: [-117.8235, 33.7423], tier: 4, icon: 'museum', blurb: 'Local history museum run by the Tustin Area Historical Society.' },
+    { id: 'ott-books', parent: 'old-town-tustin', kind: 'Bookstore', name: 'Arvida Book Company', city: 'tustin', ll: [-117.8239, 33.7423], tier: 4, icon: 'book', blurb: 'Bookshop on Old Town’s main drag.' },
+    { id: 'ott-white-sparrow', parent: 'old-town-tustin', kind: 'Café', name: 'White Sparrow Coffee', city: 'tustin', ll: [-117.8239, 33.7420], tier: 4, icon: 'cup', blurb: 'Coffee shop in the heart of Old Town.' },
+    { id: 'ott-hola-adios', parent: 'old-town-tustin', kind: 'Café', name: 'Hola Adios Coffee House', city: 'tustin', ll: [-117.8239, 33.7414], tier: 4, icon: 'cup', blurb: 'Coffee house just south of the main block.' },
+    { id: 'ott-kean', parent: 'old-town-tustin', kind: 'Café', name: 'Kean Coffee', city: 'tustin', ll: [-117.8196, 33.7418], tier: 4, icon: 'cup', blurb: 'Coffee roaster a few minutes’ walk east of the old core.' },
+    { id: 'ott-pepper-tree', parent: 'old-town-tustin', kind: 'Park', name: 'Pepper Tree Park', city: 'tustin', ll: [-117.8255, 33.7450], tier: 4, icon: 'tree', blurb: 'Small neighborhood park on the north edge of Old Town.' },
+
     // beaches (OpenStreetMap positions)
     { id: 'sunset-beach', name: 'Sunset Beach', city: 'seal-beach', ll: [-118.0741, 33.7187], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','family'], vibe: 'Quiet small-town sand at the county’s north end.' },
     { id: 'bolsa-chica-beach', name: 'Bolsa Chica Beach', city: 'huntington-beach', ll: [-118.0510, 33.6985], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','family','bonfires'], vibe: 'Fire rings and a long bike path beside the wetlands.' },
