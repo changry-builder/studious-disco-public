@@ -3,10 +3,10 @@
 // weight (see map.js), not from surveyed boundaries.
 window.OC_DATA = {
   regions: [
-    { id: 'north',   name: 'North County',   color: '#f3c58f', blurb: 'Foothills, old citrus towns and the Brea–Fullerton college corridor.' },
-    { id: 'central', name: 'Central County', color: '#f5e08a', blurb: 'The urban core: Anaheim resort district, Santa Ana civic center, and Irvine.' },
-    { id: 'west',    name: 'West County',    color: '#f0b6c8', blurb: 'Surf, harbors and wetlands from Seal Beach down to Newport.' },
-    { id: 'south',   name: 'South County',   color: '#c9b8ee', blurb: 'Canyons, coves and mission-era history down to the San Diego line.' },
+    { id: 'north',   name: 'North County',   color: '#ead2b4', blurb: 'Foothills, old citrus towns and the Brea–Fullerton college corridor.' },
+    { id: 'central', name: 'Central County', color: '#e6dfb0', blurb: 'The urban core: Anaheim resort district, Santa Ana civic center, and Irvine.' },
+    { id: 'west',    name: 'West County',    color: '#e9c4d1', blurb: 'Surf, harbors and wetlands from Seal Beach down to Newport.' },
+    { id: 'south',   name: 'South County',   color: '#cfc7e8', blurb: 'Canyons, coves and mission-era history down to the San Diego line.' },
   ],
 
   // area ≈ sq mi (rough) — drives how much room a city gets on the map
@@ -56,6 +56,8 @@ window.OC_DATA = {
 
   // tier 1 = visible on the county view, 2 = region view, 3 = city view.
   // icon: a hand-animated marker; omitted → generic pin.
+  eventNote: 'Annual events — dates vary year to year. Check the official site before you go.',
+
   places: [
     { id: 'disneyland', name: 'Disneyland', city: 'anaheim', ll: [-117.919, 33.812], tier: 1, icon: 'castle',
       blurb: 'Opened in 1955 and still the county’s biggest draw — two theme parks and a shopping district.' },
@@ -65,19 +67,19 @@ window.OC_DATA = {
       blurb: 'Home of the Angels since 1966. The “Big A” scoreboard tower, with its halo, is a county landmark.' },
     { id: 'great-park', name: 'Great Park', city: 'irvine', ll: [-117.727, 33.674], tier: 1, icon: 'balloon',
       blurb: 'Built on the former El Toro Marine base. Look for the tethered orange balloon.' },
-    { id: 'hb-pier', name: 'Huntington Beach Pier', city: 'huntington-beach', ll: [-118.004, 33.655], tier: 1, icon: 'pier',
+    { id: 'hb-pier', name: 'Huntington Beach Pier', city: 'huntington-beach', ll: [-118.004, 33.655], tier: 1, icon: 'pier', when: 'US Open of Surfing (summer) and the 4th of July parade',
       blurb: 'The anchor of “Surf City, USA” — surfers, bonfires and sunset walks.' },
     { id: 'newport-harbor', name: 'Newport Harbor', city: 'newport-beach', ll: [-117.905, 33.605], tier: 1, icon: 'sailboat',
       blurb: 'One of the largest small-craft harbors on the West Coast, ringed by islands and docks.' },
-    { id: 'mission-sjc', name: 'Mission San Juan Capistrano', city: 'san-juan-capistrano', ll: [-117.663, 33.502], tier: 1, icon: 'mission',
+    { id: 'mission-sjc', name: 'Mission San Juan Capistrano', city: 'san-juan-capistrano', ll: [-117.663, 33.502], tier: 1, icon: 'mission', when: 'Swallows Day celebration, mid-March (around March 19)',
       blurb: 'Founded in 1776. Legend says the swallows return every March 19th.' },
 
     // tier 2 — appear when you zoom into a region
     { id: 'honda-center', name: 'Honda Center', city: 'anaheim', ll: [-117.877, 33.808], tier: 2, icon: 'puck',
       blurb: 'Arena home of the Anaheim Ducks and a major concert stop.' },
-    { id: 'packing-district', name: 'Anaheim Packing District', city: 'anaheim', ll: [-117.911, 33.835], tier: 2, icon: 'orange',
+    { id: 'packing-district', name: 'Anaheim Packing District', city: 'anaheim', ll: [-117.911, 33.835], tier: 2, icon: 'orange', cat: 'food', vibe: 'Casual food hall — grab a bite from several kitchens under one roof.',
       blurb: 'A food hall in a restored citrus packing house.' },
-    { id: 'old-towne-orange', name: 'Old Towne Orange', city: 'orange', ll: [-117.852, 33.788], tier: 2, icon: 'fountain',
+    { id: 'old-towne-orange', name: 'Old Towne Orange', city: 'orange', ll: [-117.852, 33.788], tier: 2, icon: 'fountain', cat: 'food', vibe: 'Walkable plaza circle: diners, cafés and antique stores.',
       blurb: 'Historic plaza circle with antique shops and cafés.' },
     { id: 'uci', name: 'UC Irvine', city: 'irvine', ll: [-117.835, 33.652], tier: 2, icon: 'cap',
       blurb: 'Research university set in a ring of eucalyptus-lined paths.' },
@@ -93,7 +95,7 @@ window.OC_DATA = {
       blurb: 'Open-air hilltop shopping center with ocean views.' },
     { id: 'balboa-island', name: 'Balboa Island', city: 'newport-beach', ll: [-117.896, 33.606], tier: 2, icon: 'ferry',
       blurb: 'A tiny island community reached by a three-car ferry.' },
-    { id: 'main-beach', name: 'Main Beach', city: 'laguna-beach', ll: [-117.783, 33.543], tier: 2, icon: 'umbrella',
+    { id: 'main-beach', name: 'Main Beach', city: 'laguna-beach', ll: [-117.783, 33.543], tier: 2, icon: 'umbrella', cat: 'beach', tags: ['swim','family','tide pools'], vibe: 'The classic Laguna cove — volleyball, lifeguards and a bluff-top park behind.',
       blurb: 'Bluff-top park and the classic Laguna cove.' },
     { id: 'dana-harbor', name: 'Dana Point Harbor', city: 'dana-point', ll: [-117.706, 33.460], tier: 2, icon: 'tallship',
       blurb: 'Marina, whale-watching and tall-ship tours.' },
@@ -116,12 +118,47 @@ window.OC_DATA = {
       blurb: 'Preserved beach cottages and tide pools on the Newport coast.' },
     { id: 'back-bay', name: 'Back Bay', city: 'newport-beach', ll: [-117.8920, 33.6490], tier: 2, icon: 'bird',
       blurb: 'Ecological reserve and one of the best bird-watching spots on the coast.' },
-    { id: 'irvine-bowl', name: 'Pageant of the Masters', city: 'laguna-beach', ll: [-117.7893, 33.5466], tier: 2, icon: 'stage',
+    { id: 'irvine-bowl', name: 'Pageant of the Masters', city: 'laguna-beach', ll: [-117.7893, 33.5466], tier: 2, icon: 'stage', when: 'Pageant of the Masters, July–August (with the Festival of Arts)',
       blurb: 'Every summer, living people recreate famous paintings on stage.' },
-    { id: 'doheny', name: 'Doheny Beach', city: 'dana-point', ll: [-117.6886, 33.4609], tier: 2, icon: 'umbrella',
+    { id: 'doheny', name: 'Doheny Beach', city: 'dana-point', ll: [-117.6886, 33.4609], tier: 2, icon: 'umbrella', cat: 'beach', tags: ['swim','surf','family'], vibe: 'Picnic tables, fire rings and gentle waves next to the harbor.',
       blurb: 'A classic surf and picnic beach by the harbor.' },
     { id: 'seal-pier', name: 'Seal Beach Pier', city: 'seal-beach', ll: [-118.1052, 33.7355], tier: 2, icon: 'pier',
       blurb: 'A wooden pier at the county’s northwest corner, with a small-town beach feel.' },
+
+    // beaches (OpenStreetMap positions)
+    { id: 'sunset-beach', name: 'Sunset Beach', city: 'seal-beach', ll: [-118.0741, 33.7187], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','family'], vibe: 'Quiet small-town sand at the county’s north end.' },
+    { id: 'bolsa-chica-beach', name: 'Bolsa Chica Beach', city: 'huntington-beach', ll: [-118.0510, 33.6985], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','family','bonfires'], vibe: 'Fire rings and a long bike path beside the wetlands.' },
+    { id: 'hb-state-beach', name: 'Huntington State Beach', city: 'huntington-beach', ll: [-117.9765, 33.6395], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','surf','bonfires'], vibe: 'Wide, long beach with bonfire pits for sunset.' },
+    { id: 'dog-beach', name: 'Huntington Dog Beach', city: 'huntington-beach', ll: [-118.0258, 33.6737], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['dog','swim'], vibe: 'Off-leash fun for dogs — one of the best known in the state.' },
+    { id: 'balboa-beach', name: 'Balboa Beach', city: 'newport-beach', ll: [-117.9023, 33.6008], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','family'], vibe: 'The Fun Zone, pier and a classic Newport beach day.' },
+    { id: 'cdm-beach', name: 'Corona del Mar Beach', city: 'newport-beach', ll: [-117.8765, 33.5939], tier: 2, icon: 'umbrella', cat: 'beach', tags: ['swim','family','tide pools'], vibe: 'A sheltered cove with rocks to explore and big-city views.' },
+    { id: 'little-corona', name: 'Little Corona', city: 'newport-beach', ll: [-117.8686, 33.5898], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['tide pools','dog'], vibe: 'A small cove with tide pools just past Corona del Mar.' },
+    { id: 'crescent-bay', name: 'Crescent Bay', city: 'laguna-beach', ll: [-117.8023, 33.5456], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','snorkel'], vibe: 'Clear water and a favorite for bodysurfers.' },
+    { id: 'shaws-cove', name: 'Shaw’s Cove', city: 'laguna-beach', ll: [-117.7987, 33.5450], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['snorkel','tide pools'], vibe: 'A rocky cove popular with snorkelers and divers.' },
+    { id: 'divers-cove', name: 'Divers Cove', city: 'laguna-beach', ll: [-117.7944, 33.5445], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['snorkel'], vibe: 'A sheltered cove and a local dive spot.' },
+    { id: 'victoria-beach', name: 'Victoria Beach', city: 'laguna-beach', ll: [-117.7620, 33.5183], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','tide pools'], vibe: 'Tucked below the bluffs, with a tiny stone tower on the sand.' },
+    { id: 'aliso-beach', name: 'Aliso Beach', city: 'laguna-beach', ll: [-117.7514, 33.5088], tier: 2, icon: 'umbrella', cat: 'beach', tags: ['swim','surf','family'], vibe: 'A wide beach with a pier, tide pools to the south and picnic spots.' },
+    { id: 'thousand-steps', name: 'Thousand Steps', city: 'laguna-beach', ll: [-117.7403, 33.4962], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','tide pools'], vibe: 'A staircase down to a quieter beach and sea caves.' },
+    { id: 'salt-creek', name: 'Salt Creek Beach', city: 'dana-point', ll: [-117.7237, 33.4788], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['surf','family'], vibe: 'Surfers’ cove below Ritz-Carlton bluffs.' },
+    { id: 'capo-beach', name: 'Capistrano Beach', city: 'dana-point', ll: [-117.6717, 33.4625], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','family'], vibe: 'Quiet stretch of sand along the coast road.' },
+    { id: 'poche-beach', name: 'Poche Beach', city: 'san-clemente', ll: [-117.6539, 33.4469], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim'], vibe: 'A quiet beach at the south end of the county.' },
+    { id: 'sc-city-beach', name: 'San Clemente City Beach', city: 'san-clemente', ll: [-117.6283, 33.4268], tier: 3, icon: 'umbrella', cat: 'beach', tags: ['swim','surf'], vibe: 'The long stretch beside the San Clemente Pier.' },
+
+    // food & culture
+    { id: 'crab-cooker', name: 'The Crab Cooker', city: 'newport-beach', ll: [-117.9281, 33.6100], tier: 3, icon: 'fork', cat: 'food', blurb: 'A long-running Newport seafood spot where you eat from paper-lined trays.', vibe: 'Casual, old-school seafood.' },
+    { id: 'little-saigon', name: 'Little Saigon', city: 'westminster', ll: [-117.9685, 33.7432], tier: 2, icon: 'fork', cat: 'food', blurb: 'The largest Vietnamese community outside Vietnam — pho, bánh mì and the Asian Garden Mall.', vibe: 'Plan to graze; parking is tight.' },
+    { id: '4th-street-market', name: '4th Street Market', city: 'santa-ana', ll: [-117.8662, 33.7483], tier: 3, icon: 'fork', cat: 'food', blurb: 'A food hall in the heart of Downtown Santa Ana’s east end.', vibe: 'Food hall plus bars and shops.' },
+    { id: 'el-adobe', name: 'El Adobe de Capistrano', city: 'san-juan-capistrano', ll: [-117.6628, 33.4997], tier: 3, icon: 'fork', cat: 'food', blurb: 'A historic adobe restaurant a short walk from the mission.', vibe: 'Old-California dinner.' },
+    { id: 'fun-zone', name: 'Balboa Fun Zone', city: 'newport-beach', ll: [-117.9001, 33.6031], tier: 3, icon: 'ferris', cat: 'food', blurb: 'Balboa’s waterfront strip: frozen bananas, the ferry and a small Ferris wheel.', vibe: 'A tiny boardwalk on the harbor.' },
+    { id: 'the-camp', name: 'The Camp', city: 'costa-mesa', ll: [-117.8865, 33.6788], tier: 3, icon: 'fork', cat: 'food', blurb: 'An outdoor shopping village near the Lab, with cafés and indie shops.', vibe: 'Eco-minded shops and food.' },
+    { id: 'surf-museum', name: 'HB Surfing Museum', city: 'huntington-beach', ll: [-118.0008, 33.6592], tier: 3, icon: 'museum', cat: 'landmark', blurb: 'A small museum celebrating the sport of Surf City.' },
+    { id: 'laguna-art-museum', name: 'Laguna Art Museum', city: 'laguna-beach', ll: [-117.7882, 33.5435], tier: 3, icon: 'museum', cat: 'landmark', blurb: 'California art, with a focus on the coast.' },
+
+    // annual events — dates vary, check each event's official site
+    { id: 'oc-fair', name: 'OC Fair', city: 'costa-mesa', ll: [-117.9000, 33.6667], tier: 2, icon: 'flag', cat: 'event', when: 'Mid-July to mid-August', blurb: 'The county fair at the OC Fair & Event Center: rides, food on a stick, concerts and livestock.' },
+    { id: 'strawberry-festival', name: 'Strawberry Festival', city: 'garden-grove', ll: [-117.9396, 33.7746], tier: 3, icon: 'flag', cat: 'event', when: 'Memorial Day weekend', blurb: 'A long-running festival in Garden Grove with food, rides and a strawberry-themed everything.' },
+    { id: 'street-fair', name: 'Orange International Street Fair', city: 'orange', ll: [-117.8525, 33.7875], tier: 3, icon: 'flag', cat: 'event', when: 'Labor Day weekend', blurb: 'Old Towne’s plaza fills with food, music and booths from many cultures.' },
+    { id: 'boat-parade', name: 'Christmas Boat Parade', city: 'newport-beach', ll: [-117.9000, 33.6070], tier: 3, icon: 'flag', cat: 'event', when: 'Mid-December', blurb: 'Hundreds of lit boats cruise Newport Harbor.' },
 
     // libraries & shopping centers (cat) — positions from OpenStreetMap
     { id: 'lib-brea-library', name: 'Brea Library', city: 'brea', ll: [-117.8892, 33.9172], tier: 3, icon: 'book', cat: 'library' },

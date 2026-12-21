@@ -10,12 +10,19 @@
 <div id="app" data-level="0">
   <div id="stage">
     <svg id="map" role="img" aria-label="Schematic map of Orange County, California" preserveAspectRatio="xMidYMid meet"></svg>
-    <div class="topbar"><nav id="crumbs" aria-label="Breadcrumb"></nav><button id="back" title="Zoom out (Esc)">↑ Zoom out</button></div>
+    <div class="topbar"><nav id="crumbs" aria-label="Breadcrumb"></nav><button id="back" title="Zoom out (Esc)">↑ Zoom out</button>
+      <div class="searchbox"><input id="search" type="search" placeholder="Search…  ( / )" autocomplete="off" aria-label="Search" /><ul id="sresults" role="listbox" hidden></ul></div>
+      <button id="nearbtn" class="pill" title="Show what's near your location">◎ Near me</button>
+      <button id="tripbtn" class="pill" title="Your saved trip">★ Trip <b>0</b></button></div>
+    <div id="rkey" class="rkey" aria-label="Regions"></div>
     <div class="layers" role="group" aria-label="Map layers">
       <button data-layer="hwy" aria-pressed="true"><i class="lk hwy"></i>Highways</button>
       <button data-layer="parks" aria-pressed="true"><i class="lk park"></i>Parks</button>
       <button data-layer="lib" aria-pressed="true"><i class="lk lib"></i>Libraries</button>
       <button data-layer="mall" aria-pressed="true"><i class="lk mall"></i>Shopping</button>
+      <button data-layer="beach" aria-pressed="true"><i class="lk beach"></i>Beaches</button>
+      <button data-layer="food" aria-pressed="true"><i class="lk food"></i>Food</button>
+      <button data-layer="event" aria-pressed="true"><i class="lk event"></i>Events</button>
     </div>
     <div class="navctl">
       <button id="zin" aria-label="Zoom in" title="Zoom in (+, pinch, or ctrl-scroll)">+</button>
