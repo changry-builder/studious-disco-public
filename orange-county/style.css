@@ -116,7 +116,7 @@ h3{margin:22px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.09e
   .note{display:none}
 }
 
-.spin{animation:spin 8s linear infinite}
+.spin{transform-origin:center;animation:spin 8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sway{transform-origin:50% 100%;animation:sway 3s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
@@ -161,3 +161,12 @@ h2{display:flex;align-items:center}
 .brief{margin:10px 0 0;line-height:1.55;color:#39415a}
 .card.park{border-color:#bfe0bd}
 h1+.eyebrow{margin-top:2px}
+
+/* Irvine villages */
+.villages{display:none}
+#app[data-irv="1"] .villages{display:block}
+.village-shape{fill:rgba(255,255,255,.2);stroke:#5b4a9a;stroke-width:1.3px;stroke-dasharray:5 3;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s}
+.village-shape:hover,.village-shape.hover,.village-shape.sel{fill:rgba(255,255,255,.55)}
+.village-shape.sel{stroke-width:2.4px;stroke-dasharray:none}
+.village-label{text-anchor:middle;font-size:calc(var(--s)*10.5px);font-weight:700;fill:#3d2f78;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:calc(var(--s)*3px);stroke-linejoin:round;transition:opacity .4s}
+.card.village{border-color:#cfc6ee}

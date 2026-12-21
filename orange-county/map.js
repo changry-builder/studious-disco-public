@@ -36,9 +36,11 @@
   const parks = SH.parks.map(pk => {
     const rings = pk.rings.map(r => r.map(proj)), c = proj(pk.label);
     const home = D.cities.find(ct => pip(c, cityById[ct.id].rings[0]));
-    return { ...pk, rings, c, bb: bboxOf(rings.flat()), city: home && home.id, region: home && home.region, note: D.parkNotes[pk.id] };
+    return { ...pk, name: D.parkShort[pk.id] || pk.name, rings, c, bb: bboxOf(rings.flat()), city: home && home.id, region: home && home.region, note: D.parkNotes[pk.id] };
   });
   const parkById = Object.fromEntries(parks.map(p => [p.id, p]));
+  const villages = (SH.villages || []).map(v => ({ ...v, rings: v.rings.map(r => r.map(proj)), c: proj(v.label) }));
+  const villageById = Object.fromEntries(villages.map(v => [v.id, v]));
   const layers = { hwy: true, parks: true, lib: true, mall: true };
 
   /* ---------- build the SVG ---------- */
@@ -54,6 +56,7 @@
   const gWaves = el('g', { class: 'waves' }, svg);
   const gLand = el('g', { class: 'land' }, svg);
   const gParks = el('g', { class: 'parks' }, svg);
+  const gVillages = el('g', { class: 'villages' }, svg);
   const gHwy = el('g', { class: 'highways' }, svg);
   const gRegionLabels = el('g', { class: 'region-labels' }, svg);
   const gLabels = el('g', { class: 'labels' }, svg);
@@ -102,6 +105,15 @@
     pk.label = el('text', { class: 'park-label hide', x: pk.c[0], y: pk.c[1] }, gLabels);
     pk.label.textContent = pk.name;
     const t = el('title', {}, pk.node); t.textContent = pk.name;
+  });
+
+  // Irvine's villages (shown only while Irvine is open)
+  villages.forEach(v => {
+    v.node = el('path', { d: path(v.rings), class: 'village-shape' }, gVillages);
+    v.node.addEventListener('click', e => { e.stopPropagation(); openVillage(v.id); });
+    v.label = el('text', { class: 'village-label hide', x: v.c[0], y: v.c[1] }, gLabels);
+    v.label.textContent = v.name;
+    const t = el('title', {}, v.node); t.textContent = v.name + ' (village of Irvine)';
   });
 
   // highways: casing + fill, with route shields
@@ -240,13 +252,14 @@
 
   /* ---------- state + view ---------- */
   let view = { level: 0, region: null, city: null };
-  let selectedPlace = null, selectedPark = null, lastTarget = null;
+  let selectedPlace = null, selectedPark = null, selectedVillage = null, lastTarget = null;
   const app = $('#app');
 
   function targetVB(v) {
     if (v.level === 0) return fit(countyBB, 0.04);
     if (v.level === 1) return fit(regionById[v.region].bb, 0.12);
     const bb = cityById[v.city].bb;
+    if (v.city === 'irvine') return fit(bb, 0.06);
     const ps = places.filter(p => p.city === v.city).map(p => p.p);
     if (!ps.length) return fit(bb, 0.2);
     // frame the city's places (with a minimum span) so detail is readable
@@ -308,6 +321,21 @@
       if (ok) take(b);
       p.label.classList.toggle('hide', !ok);
     });
+    // Irvine village names
+    const showV = v.level === 2 && v.city === 'irvine';
+    app.dataset.irv = showV ? '1' : '';
+    villages.forEach(vl => {
+      let ok = false, pos = vl.c;
+      const f = fs * 0.95, w = vl.name.length * f * 0.54;
+      if (showV && inView(vl.c)) {
+        for (const [tx, ty] of [[0, 0], [0, -1.3], [0, 1.3], [-.55, 0], [.55, 0]]) {
+          const x = vl.c[0] + tx * w, y = vl.c[1] + ty * f, b = { x0: x - w / 2, x1: x + w / 2, y0: y - f * .8, y1: y + f * .5 };
+          if (fits(b)) { take(b); ok = true; pos = [x, y]; break; }
+        }
+      }
+      vl.label.setAttribute('x', pos[0]); vl.label.setAttribute('y', pos[1]);
+      vl.label.classList.toggle('hide', !ok);
+    });
     // park names: major ones at county level, all of them once you zoom in
     parks.forEach(pk => {
       let ok = false, pos = pk.c;
@@ -348,7 +376,7 @@
 
   function go(v, { instant = false, keepPlace = false } = {}) {
     if (!keepPlace) selectedPlace = null;
-    selectedPark = null;
+    selectedPark = null; selectedVillage = null;
     view = v;
     lastTarget = targetVB(v);
     const target = targetVB(v);
@@ -379,6 +407,13 @@
     selectedPark = id; selectedPlace = null;
     document.querySelectorAll('.place').forEach(n => n.classList.remove('sel'));
     parks.forEach(p => p.node.classList.toggle('sel', p.id === id));
+    setCollapsed(false); render();
+  }
+
+  function openVillage(id) {
+    selectedVillage = id; selectedPlace = null; selectedPark = null;
+    document.querySelectorAll('.place').forEach(n => n.classList.remove('sel'));
+    villages.forEach(v => v.node.classList.toggle('sel', v.id === id));
     setCollapsed(false); render();
   }
 
@@ -414,6 +449,8 @@
     if (sel) {
       h += `<div class="card place-card"><div class="eyebrow">${CAT[sel.cat || 'landmark']} · ${esc(cityById[sel.city].name)}</div><h2><svg class="rico big" viewBox="-16 -16 32 32">${ICONS[sel.icon]}</svg>${esc(sel.name)}</h2><p>${esc(sel.blurb || defaultBlurb(sel))}</p></div>`;
     }
+    const vl = selectedVillage && villageById[selectedVillage];
+    if (vl) h += `<div class="card place-card village"><div class="eyebrow">Village · Irvine</div><h2>${esc(vl.name)}</h2><p>One of Irvine’s planned villages.</p></div>`;
     const pk = selectedPark && parkById[selectedPark];
     if (pk) {
       h += `<div class="card place-card park"><div class="eyebrow">${esc(pk.kind)}${pk.city ? ' · ' + esc(cityById[pk.city].name) : ''}</div><h2><svg class="rico big" viewBox="-16 -16 32 32">${ICONS.tree}</svg>${esc(pk.name)}</h2><p>${esc(pk.note || 'Public open space.')}</p></div>`;
@@ -436,7 +473,7 @@
       h += `<p class="brief">${esc(D.briefs[c.id] || '')}</p>`;
       h += ps.length ? groupPlaces(ps) : `<p class="empty">No places added for ${esc(c.name)} yet.</p>`;
       h += parkList(parks.filter(p => p.city === c.id));
-      h += `<h3>Also in ${r.name}</h3><div class="chips">${r.cities.filter(x => x.id !== c.id).map(chip).join('')}</div>`;
+      if (c.id === 'irvine') h += `<h3>Villages</h3><div class="chips">${villages.map(v => `<button class="chip vchip" data-village="${v.id}">${esc(v.name)}</button>`).join('')}</div>`;
     }
     panel.innerHTML = h;
   }
@@ -445,6 +482,7 @@
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.place) return openPlace(b.dataset.place);
     if (b.dataset.park) return openPark(b.dataset.park);
+    if (b.dataset.village) return openVillage(b.dataset.village);
     if (b.dataset.layer) return toggleLayer(b.dataset.layer, b);
     if (b.id === 'toggle') return setCollapsed(!app.classList.contains('collapsed'));
     if (b.classList.contains('chip')) return go({ level: 2, region: b.dataset.region, city: b.dataset.city });
@@ -456,8 +494,9 @@
   });
   document.addEventListener('mouseover', e => {
     const c = e.target.closest('.chip'); if (c) hover(c.dataset.city);
+    const vc = e.target.closest('.vchip'); if (vc) villageById[vc.dataset.village].node.classList.add('hover');
   });
-  document.addEventListener('mouseout', e => { if (e.target.closest('.chip')) hover(null); });
+  document.addEventListener('mouseout', e => { if (e.target.closest('.chip')) hover(null); villages.forEach(v => v.node.classList.remove('hover')); });
   function toggleLayer(k, btn) {
     layers[k] = !layers[k];
     btn.classList.toggle('off', !layers[k]);
