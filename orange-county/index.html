@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Orange County, animated</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app" data-level="0">
+  <div id="stage">
+    <svg id="map" role="img" aria-label="Schematic map of Orange County, California" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="topbar"><nav id="crumbs" aria-label="Breadcrumb"></nav><button id="back" title="Zoom out (Esc)">↑ Zoom out</button>
+      <div class="searchbox"><input id="search" type="search" placeholder="Search…  ( / )" autocomplete="off" aria-label="Search" /><ul id="sresults" role="listbox" hidden></ul></div>
+      <button id="nearbtn" class="pill" title="Show what's near your location">◎ Near me</button>
+      <button id="tripbtn" class="pill" title="Your saved trip">★ Trip <b>0</b></button></div>
+    <div id="rkey" class="rkey" aria-label="Regions"></div>
+    <div class="layers" role="group" aria-label="Map layers">
+      <button data-layer="hwy" aria-pressed="true"><i class="lk hwy"></i>Highways</button>
+      <button data-layer="parks" aria-pressed="true"><i class="lk park"></i>Parks</button>
+      <button data-layer="lib" aria-pressed="true"><i class="lk lib"></i>Libraries</button>
+      <button data-layer="mall" aria-pressed="true"><i class="lk mall"></i>Shopping</button>
+      <button data-layer="beach" aria-pressed="true"><i class="lk beach"></i>Beaches</button>
+      <button data-layer="food" aria-pressed="true"><i class="lk food"></i>Food</button>
+      <button data-layer="event" aria-pressed="true"><i class="lk event"></i>Events</button>
+    </div>
+    <div class="navctl">
+      <button id="zin" aria-label="Zoom in" title="Zoom in (+, pinch, or ctrl-scroll)">+</button>
+      <button id="zout" aria-label="Zoom out" title="Zoom out (−)">−</button>
+      <div id="compass" tabindex="0" role="button" aria-label="Compass: drag to rotate, click to face north" title="Drag to rotate · click to face north · shift-drag the map or press [ ] to rotate">
+        <svg viewBox="-32 -32 64 64" aria-hidden="true">
+          <circle r="29" class="c-ring"/>
+          <g class="c-ticks"><path d="M0 -29v5M29 0h-5M0 29v-5M-29 0h5"/></g>
+          <g id="needle"><path d="M0 -24 6 0H-6Z" class="c-n"/><path d="M0 24 6 0H-6Z" class="c-s"/><circle r="2.2" class="c-hub"/><text y="-12.5" class="c-t">N</text></g>
+        </svg>
+      </div>
+    </div>
+    <button id="toggle" aria-expanded="true" title="Hide panel" aria-label="Toggle side panel"><span></span></button>
+    <div class="note">City boundaries © OpenStreetMap contributors, simplified. Place markers are approximate.</div>
+  </div>
+  <div id="resizer" role="separator" aria-orientation="vertical" aria-label="Resize panel" tabindex="0" title="Drag to resize (double-click to reset)"></div>
+  <aside id="panel" aria-live="polite"></aside>
+</div>
+<script src="data.js"></script>
+<script src="shapes.js"></script>
+<script src="photos.js"></script>
+<script src="water.js"></script>
+<script src="icons.js"></script>
+<script src="map.js"></script>
+</body>
+</html>

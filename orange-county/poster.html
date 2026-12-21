@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Orange County poster</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  @page { size: 24in 36in; margin: 0 }
+  html, body { margin: 0; background: #d9d4c7; }
+  #poster { display: block; width: min(100vw, calc(100vh * 2 / 3)); height: auto; margin: 0 auto; background: #fbf7ec; box-shadow: 0 6px 30px rgba(0,0,0,.25); }
+  .bar { position: fixed; top: 10px; left: 10px; display: flex; gap: 8px; font: 14px system-ui, sans-serif; z-index: 5 }
+  .bar a, .bar button { background: #fff; border: 1px solid #ccc; border-radius: 999px; padding: 7px 14px; color: #1d2433; text-decoration: none; cursor: pointer; font: inherit }
+  .icg .fw, .fw { animation: none !important; opacity: .0 !important }
+  * { animation: none !important }
+  @media print { html, body { background: none } .bar { display: none } #poster { width: 24in; height: 36in; box-shadow: none } }
+</style>
+</head>
+<body>
+<div class="bar"><a href="?p=county">Orange County</a><a href="?p=irvine">Irvine</a><button onclick="print()">Print</button></div>
+<svg id="poster" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg>
+<script src="data.js"></script>
+<script src="shapes.js"></script>
+<script src="icons.js"></script>
+<script src="water.js"></script>
+<script src="irvine-data.js" onerror="void 0"></script>
+<script src="poster.js"></script>
+</body>
+</html>
